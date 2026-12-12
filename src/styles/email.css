@@ -1,0 +1,258 @@
+/* ===== Úvod ===== */
+.card { background: var(--surface); border-radius: var(--radius); padding: 28px; }
+.intro-card { max-width: 760px; margin: 0 auto; }
+.intro-card h2 { font-size: 1.15rem; margin: 22px 0 10px; }
+
+.tips { list-style: none; display: grid; gap: 8px; }
+.tips li { background: var(--surface-2); padding: 10px 14px; border-radius: 8px; }
+.steps { padding-left: 22px; display: grid; gap: 6px; }
+
+.scenario {
+  margin: 22px 0 12px;
+  padding: 14px 16px;
+  border-left: 4px solid var(--warning);
+  background: rgba(245, 158, 11, .1);
+  border-radius: 8px;
+}
+.scoring { color: var(--muted); font-size: .9rem; margin-bottom: 20px; }
+
+/* Text jen pro PC / jen pro mobil */
+@media (hover: none)  { .only-hover { display: none; } }
+@media (hover: hover) { .only-touch { display: none; } }
+
+/* ===== Schránka ===== */
+.inbox {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  height: calc(100vh - 57px);
+}
+
+.mail-list {
+  background: var(--surface);
+  border-right: 1px solid var(--surface-2);
+  overflow-y: auto;
+}
+.mail-list-header {
+  padding: 16px 18px;
+  font-weight: 700;
+  border-bottom: 1px solid var(--surface-2);
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
+.mail-list-header span { color: var(--muted); font-weight: 400; font-size: .9rem; }
+
+#mail-items { list-style: none; }
+.mail-item {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--surface-2);
+  cursor: pointer;
+  transition: background .15s;
+}
+.mail-item:hover { background: var(--surface-2); }
+.mail-item.active { background: #1e3a5f; box-shadow: inset 4px 0 0 var(--accent); }
+.mail-item.unread .mi-name,
+.mail-item.unread .mi-subject { font-weight: 700; color: #fff; }
+
+.mi-top { display: flex; justify-content: space-between; gap: 8px; }
+.mi-name, .mi-subject, .mi-preview { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mi-time { color: var(--muted); font-size: .8rem; flex-shrink: 0; }
+.mi-subject { font-size: .92rem; }
+.mi-preview { color: var(--muted); font-size: .85rem; }
+.mi-status { font-size: .8rem; margin-top: 4px; font-weight: 600; }
+.mi-status.ok { color: var(--success); }
+.mi-status.bad { color: var(--danger); }
+
+/* ===== Detail e-mailu (světlý, jako skutečný klient) ===== */
+.mail-view {
+  background: #f8fafc;
+  color: #1e293b;
+  overflow-y: auto;
+  padding: 28px 36px 40px;
+}
+.mail-empty {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  font-size: 1.1rem;
+}
+
+.back-btn {
+  display: none;
+  background: none;
+  border: none;
+  color: #2563eb;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 14px;
+}
+
+.mail-subject { font-size: 1.4rem; margin-bottom: 14px; line-height: 1.4; }
+
+.mail-from {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #6366f1;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.from-info { flex: 1; min-width: 0; }
+.from-address { color: #64748b; font-size: .9rem; word-break: break-all; }
+.mail-time { color: #94a3b8; font-size: .85rem; flex-shrink: 0; }
+
+.mail-body p { margin-bottom: 14px; white-space: pre-line; }
+
+.attachment {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  margin-bottom: 18px;
+  word-break: break-all;
+}
+
+/* ===== Klikatelné části ===== */
+.seg {
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 1px 3px;
+  transition: background .15s, box-shadow .15s;
+  outline: none;
+}
+.seg:hover, .seg:focus-visible { background: #e0f2fe; }
+.seg.readonly { cursor: default; }
+.mail-link { color: #2563eb; text-decoration: underline; word-break: break-all; }
+
+.seg.flagged { background: #fee2e2; box-shadow: 0 0 0 2px #ef4444; }
+.seg.flagged::after { content: " 🚩"; }
+
+.seg.clue-found { background: #dcfce7; box-shadow: 0 0 0 2px #22c55e; }
+.seg.clue-found::after { content: " ✅"; }
+
+.seg.clue-missed { background: #ffedd5; box-shadow: 0 0 0 2px #f59e0b; animation: pulse 1.5s ease-in-out 3; }
+.seg.clue-missed::after { content: " 👀"; }
+
+.seg.false-flag { background: #f1f5f9; box-shadow: 0 0 0 2px #94a3b8; }
+.seg.false-flag::after { content: " (v pořádku)"; color: #64748b; font-size: .8em; }
+
+@keyframes pulse {
+  50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, .35); }
+}
+
+/* ===== Nápověda a rozhodnutí ===== */
+.mail-hint {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e40af;
+  padding: 12px 14px;
+  border-radius: 8px;
+  margin: 10px 0 16px;
+  font-size: .92rem;
+}
+.decision { display: flex; gap: 12px; flex-wrap: wrap; }
+.decision .btn { flex: 1; min-width: 150px; padding: 14px; font-size: 1.05rem; }
+.flag-count { width: 100%; color: #64748b; font-size: .9rem; }
+
+.btn-safe { background: var(--success); color: #fff; }
+.btn-safe:hover { background: #16a34a; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: #dc2626; }
+
+.next-row { margin-top: 24px; }
+
+/* ===== Zpětná vazba ===== */
+.feedback { border-radius: 10px; padding: 18px 20px; margin-bottom: 22px; border: 2px solid; }
+.feedback.ok { background: #f0fdf4; border-color: #22c55e; }
+.feedback.bad { background: #fef2f2; border-color: #ef4444; }
+.feedback h3 { font-size: 1.2rem; margin-bottom: 6px; }
+.fb-points { font-weight: 600; margin-bottom: 8px; }
+.fb-summary { margin-bottom: 10px; }
+
+.clue-list { list-style: none; display: grid; gap: 8px; margin-top: 10px; }
+.clue-list li { background: #fff; border-radius: 8px; padding: 10px 12px; border-left: 4px solid; font-size: .92rem; }
+.clue-list li.found { border-color: #22c55e; }
+.clue-list li.missed { border-color: #f59e0b; }
+.fb-legend { font-size: .8rem; color: #64748b; margin-top: 10px; }
+
+/* ===== Okno s odkazem ===== */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, .75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 100;
+}
+.modal-box { background: var(--surface); max-width: 480px; width: 100%; border-radius: var(--radius); padding: 24px; }
+.modal-box h3 { margin-bottom: 14px; }
+.modal-label { color: var(--muted); font-size: .85rem; }
+.modal-url {
+  font-family: Consolas, monospace;
+  background: var(--bg);
+  padding: 8px 10px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  word-break: break-all;
+}
+.modal-domain { margin-bottom: 18px; }
+.modal-domain strong { color: var(--warning); font-size: 1.1rem; }
+.modal-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.modal-note { color: var(--muted); font-size: .8rem; margin-top: 14px; }
+
+/* ===== Stavový řádek ===== */
+.status-bar {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  background: #e2e8f0;
+  color: #0f172a;
+  font-family: Consolas, monospace;
+  font-size: .85rem;
+  padding: 4px 10px;
+  border: 1px solid #94a3b8;
+  border-top-right-radius: 6px;
+  max-width: 90vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 50;
+}
+
+/* ===== Výsledky ===== */
+.results-card { max-width: 560px; margin: 40px auto; text-align: center; }
+.results-icon { font-size: 4rem; }
+.big-score { font-size: 2.6rem; font-weight: 800; color: var(--warning); margin: 8px 0; }
+.results-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+
+/* ===== Mobil ===== */
+@media (max-width: 800px) {
+  .inbox { display: block; height: auto; }
+  .inbox.show-detail .mail-list { display: none; }
+  .inbox:not(.show-detail) .mail-view { display: none; }
+  .mail-view { padding: 18px 16px 40px; min-height: calc(100vh - 90px); }
+  .back-btn { display: inline-block; }
+  .mail-subject { font-size: 1.2rem; }
+  .card { padding: 20px; }
+}
