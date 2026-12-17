@@ -1,6 +1,5 @@
 import Icon from "../../components/Icon.jsx";
 
-// Co se „stalo“ v prohlížeči po rozhodnutí
 export default function Outcome({ site, loggedIn, userName }) {
   if (site.fake && loggedIn) {
     return (

@@ -1,6 +1,3 @@
-// Pomocné funkce modulu „Falešné weby“
-
-// Rozloží adresu na části
 export function parseUrl(url) {
   const [protocol, rest] = url.split("://");
   const slash = rest.indexOf("/");
@@ -12,12 +9,11 @@ export function parseUrl(url) {
     host,
     path,
     labels,
-    domainIndex: labels.length - 2,          // hlavní doména = předposlední část
-    mainDomain: labels.slice(-2).join(".")   // např. "overeni-uctu.com"
+    domainIndex: labels.length - 2,
+    mainDomain: labels.slice(-2).join(".")
   };
 }
 
-// Vyhodnotí, na kterou část adresy žák klikl
 export function checkDomain(p, i) {
   if (i === p.domainIndex) {
     return { correct: true, msg: `Správně – stránka patří doméně ${p.mainDomain}.` };
@@ -31,9 +27,8 @@ export function checkDomain(p, i) {
   return { correct: false, msg: `„${p.labels[i]}“ je jen subdoména – tu si může pojmenovat, jak chce, kdokoliv, kdo vlastní doménu. Hlavní doména je ${p.mainDomain}.` };
 }
 
-// Body za jednu stránku: doména +1, rozhodnutí +2
 export function evaluateSite(site, domainCorrect, loggedIn) {
-  const decisionCorrect = loggedIn !== site.fake; // na pravé se přihlásit, z falešné odejít
+  const decisionCorrect = loggedIn !== site.fake;
   const points = (domainCorrect ? 1 : 0) + (decisionCorrect ? 2 : 0);
   return { domainCorrect, decisionCorrect, points, loggedIn };
 }

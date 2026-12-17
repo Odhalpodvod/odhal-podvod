@@ -1,4 +1,3 @@
-// Jedna bublina v chatu
 export default function Bubble({ msg, onLink }) {
   if (msg.from === "notification") return <div className="bubble-notification">{msg.text}</div>;
   if (msg.from === "action") return <div className="bubble-action">{msg.text}</div>;

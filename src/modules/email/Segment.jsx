@@ -1,6 +1,5 @@
 import { canHover } from "../../utils/results.js";
 
-// Jedna klikatelná část e-mailu (odesílatel, předmět, věta, odkaz, příloha)
 export default function Segment({ seg, flagged, answered, onToggle, onOpenLink, onHover }) {
   const isLink = seg.kind === "link";
 

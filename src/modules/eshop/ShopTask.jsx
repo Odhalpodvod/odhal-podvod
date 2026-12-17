@@ -3,7 +3,6 @@ import { SIGNALS, SECTIONS } from "../../data/eshopy.js";
 
 const MIN_OPENED = 2;
 
-// Panel s úkolem vedle e-shopu
 export default function ShopTask({
   shop, index, total, step, opened, selected, result,
   onDecide, onToggleSignal, onConfirmSignals, onNext

@@ -1,4 +1,3 @@
-// Adresní řádek – v 1. kroku jsou části klikatelné, potom se zvýrazní hlavní doména
 export default function UrlBar({ parsed: p, checking, onPick }) {
   const parts = [<span key="proto" className="url-proto">{p.protocol}://</span>];
 

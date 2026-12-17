@@ -1,7 +1,6 @@
 import Icon from "../../components/Icon.jsx";
 import UrlBar from "./UrlBar.jsx";
 
-// Simulovaný prohlížeč: záložka, adresní řádek se zámkem a obsah stránky
 export default function Browser({ site, checking, onPickDomain, onLock, children }) {
   const https = site.parsed.protocol === "https";
 

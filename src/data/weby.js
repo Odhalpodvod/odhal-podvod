@@ -1,7 +1,3 @@
-// Scénáře pro modul "Falešné weby"
-// fake: true = falešná stránka, false = pravá
-// Údaje ve formulářích jsou vymyšlené a nedají se přepsat.
-
 export const SITES = [
   {
     id: "banka-falesna",
@@ -30,7 +26,7 @@ export const SITES = [
     id: "skola-prava",
     fake: false,
     url: "https://posta.skola-priklad.cz/prihlaseni",
-    context: "⌨️ Chceš si zkontrolovat školní e-mail. Adresu jsi napsal sám do prohlížeče.",
+    context: "Chceš si zkontrolovat školní e-mail. Adresu jsi napsal sám do prohlížeče.",
     tabTitle: "Školní pošta – Přihlášení",
     page: {
       brand: "SŠ Příkladová – Školní pošta",
@@ -72,7 +68,7 @@ export const SITES = [
     id: "kamaradi-prava",
     fake: false,
     url: "https://login.ucty.kamaradi.cz/overeni",
-    context: "⌨️ Napsal jsi do prohlížeče kamaradi.cz (tvoje sociální síť) a klikl na „Přihlásit“. Web tě přesměroval na tuto stránku.",
+    context: "Napsal jsi do prohlížeče kamaradi.cz (tvoje sociální síť) a klikl na „Přihlásit“. Web tě přesměroval na tuto stránku.",
     tabTitle: "Kamarádi – Přihlášení",
     page: {
       brand: "Kamarádi",

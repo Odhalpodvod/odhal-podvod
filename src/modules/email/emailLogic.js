@@ -1,6 +1,3 @@
-// Pomocné funkce modulu „Podvodné e-maily“
-
-// Rozdělí e-mail na klikatelné části (odesílatel, předmět, odstavce, odkaz, příloha)
 export function prepareEmail(e, userName) {
   const segments = [];
 
@@ -26,12 +23,10 @@ export function prepareEmail(e, userName) {
   return { ...e, segments, fromSeg, subjectSeg, bodySegs, attachmentSeg };
 }
 
-// Maximum bodů: 2 za rozhodnutí + 1 za každý varovný znak
 export function maxPointsOf(emails) {
   return emails.reduce((sum, e) => sum + 2 + e.segments.filter(s => s.clue).length, 0);
 }
 
-// Vyhodnotí rozhodnutí u jednoho e-mailu
 export function evaluate(email, flagged, saysPhishing) {
   const clueSegs = email.segments.filter(s => s.clue);
   const found = clueSegs.filter(s => flagged.includes(s.id)).length;
@@ -41,7 +36,6 @@ export function evaluate(email, flagged, saysPhishing) {
   return { correct, found, totalClues: clueSegs.length, falseFlags, points };
 }
 
-// Popisek části e-mailu do vyhodnocení
 export function segLabel(seg, shorten) {
   if (seg.kind === "from") return "Odesílatel";
   if (seg.kind === "subject") return "Předmět";

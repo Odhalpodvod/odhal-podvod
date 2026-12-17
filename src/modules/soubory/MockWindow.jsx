@@ -1,6 +1,5 @@
 import Icon from "../../components/Icon.jsx";
 
-// Simulované okno podle typu (vyskakovací okno, složka, web, nastavení, chat)
 export default function MockWindow({ win, disabled, onButton }) {
   const buttons = (win.buttons || []).map(b => (
     <button key={b.label} className="mock-btn" disabled={disabled} onClick={() => onButton(b.choice)}>

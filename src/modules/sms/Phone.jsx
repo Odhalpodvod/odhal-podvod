@@ -3,11 +3,9 @@ import Bubble from "./Bubble.jsx";
 import Icon from "../../components/Icon.jsx";
 import { nowTime } from "../../utils/results.js";
 
-// Simulovaný telefon s chatem a volbami
 export default function Phone({ scenario, chat, typing, choices, onChoose, onLink }) {
   const chatRef = useRef(null);
 
-  // Po každé nové zprávě posuneme chat dolů
   useEffect(() => {
     if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight;
   }, [chat, typing, choices]);

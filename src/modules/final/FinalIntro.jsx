@@ -1,12 +1,11 @@
 import Icon from "../../components/Icon.jsx";
 import ModuleTitle from "../../components/ModuleTitle.jsx";
 
-// Úvodní obrazovka závěrečné výzvy
 export default function FinalIntro({ total, pass, hasCertificate, onStart, onShowCert }) {
   return (
     <section className="container">
       <div className="card intro-card">
-        <ModuleTitle icon="briefcase">Den v kanceláři</ModuleTitle>
+        <ModuleTitle icon="briefcase">Závěrečná zkouška</ModuleTitle>
         <p className="subtitle">
           Je pondělí ráno a ty začínáš brigádu v kanceláři. Během dne ti přijdou e-maily, SMS a odkazy,
           stáhneš pár souborů, budeš vybírat hesla a dokonce ti zavolá „technik z banky“. Teď ukážeš, co ses naučil.

@@ -18,29 +18,26 @@ export default function FinalModule() {
   const { user, saveModuleResult, saveCertificate } = useProgress();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // ===== Stav =====
-  // "intro" → "countdown" → "game" → "end"   (nebo rovnou "cert" z dashboardu)
   const [phase, setPhase] = useState(
     searchParams.get("cert") && user.certificate ? "cert" : "intro"
   );
   const [countIdx, setCountIdx] = useState(0);
   const [current, setCurrent] = useState(0);
   const [timeLeft, setTimeLeft] = useState(DEFAULT_TIME);
-  const [picked, setPicked] = useState(null);       // index odpovědi (null = ještě ne)
+  const [picked, setPicked] = useState(null);
   const [answered, setAnswered] = useState(false);
-  const [feedback, setFeedback] = useState(null);   // { correct, timedOut, gained, speedBonus, comboBonus }
+  const [feedback, setFeedback] = useState(null);
   const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
   const [bestStreak, setBestStreak] = useState(0);
-  const [history, setHistory] = useState([]);       // { item, correct, timedOut }
-  const [cardKey, setCardKey] = useState(0);        // restart animace karty
+  const [history, setHistory] = useState([]);
+  const [cardKey, setCardKey] = useState(0);
   const feedbackRef = useRef(null);
 
   const item = ITEMS[current];
   const itemTime = item.time || DEFAULT_TIME;
   const correctCount = history.filter(h => h.correct).length;
 
-  // ===== Odpočet 3-2-1 =====
   useEffect(() => {
     if (phase !== "countdown") return;
     const t = setTimeout(() => {
@@ -50,19 +47,16 @@ export default function FinalModule() {
     return () => clearTimeout(t);
   });
 
-  // ===== Časomíra =====
   useEffect(() => {
     if (phase !== "game" || answered) return;
     const id = setInterval(() => setTimeLeft(t => Math.max(0, t - 0.1)), 100);
     return () => clearInterval(id);
   }, [phase, answered, current]);
 
-  // Čas vypršel
   useEffect(() => {
     if (phase === "game" && !answered && timeLeft <= 0) answer(null);
   });
 
-  // ===== Ovládání klávesnicí (1, 2, 3 a Enter) =====
   useEffect(() => {
     if (phase !== "game") return;
     function onKey(e) {
@@ -78,7 +72,6 @@ export default function FinalModule() {
     return () => document.removeEventListener("keydown", onKey);
   });
 
-  // ===== Akce =====
   function startCountdown() {
     setSearchParams({});
     setCountIdx(0);
@@ -119,7 +112,6 @@ export default function FinalModule() {
     setHistory([...history, { item, correct, timedOut: index === null }]);
     setFeedback({ correct, timedOut: index === null, gained, speedBonus, comboBonus });
 
-    // Na mobilu posunout k vysvětlení
     if (window.matchMedia("(max-width: 800px)").matches) {
       setTimeout(() => feedbackRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
     }
@@ -156,8 +148,7 @@ export default function FinalModule() {
     window.scrollTo(0, 0);
   }
 
-  // ===== Vykreslení =====
-  const topbar = <Topbar title="Den v kanceláři" icon="briefcase" score={score} />;
+  const topbar = <Topbar title="Závěrečná zkouška" icon="briefcase" score={score} />;
 
   if (phase === "intro") {
     return (
@@ -244,7 +235,6 @@ export default function FinalModule() {
     );
   }
 
-  // ===== Hra =====
   const answers = getAnswers(item);
   const isLast = current === ITEMS.length - 1;
 

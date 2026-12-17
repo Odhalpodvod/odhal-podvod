@@ -3,7 +3,6 @@ import Icon from "../../components/Icon.jsx";
 import { CHALLENGES, SAMPLES } from "../../data/hesla.js";
 import { analyze, formatTime, strengthLevel } from "./passwordLogic.js";
 
-// Laboratoř hesel + výzvy
 export default function Lab({ done, onComplete, onNext }) {
   const [pw, setPw] = useState("");
   const [hidden, setHidden] = useState(false);
@@ -12,7 +11,6 @@ export default function Lab({ done, onComplete, onNext }) {
   const a = pw ? analyze(pw) : null;
   const level = a ? strengthLevel(a) : null;
 
-  // Žák píše sám → kontrolujeme výzvy
   function handleInput(value) {
     setPw(value);
     if (!value) return;
@@ -25,7 +23,6 @@ export default function Lab({ done, onComplete, onNext }) {
     });
   }
 
-  // Ukázka – výzvy se nekontrolují
   function pickSample(sample) {
     setPw(sample);
   }

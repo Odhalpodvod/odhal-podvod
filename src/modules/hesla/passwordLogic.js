@@ -1,8 +1,7 @@
-// Analýza síly hesla – stejný výpočet jako ve staré verzi
 import { COMMON_PASSWORDS, COMMON_WORDS, KEYBOARD_SEQUENCES } from "../../data/hesla.js";
 
-const GUESSES_PER_SECOND = 1e10;               // 10 miliard pokusů za sekundu
-const WORD_BITS = Math.log2(30000);            // slovo ze slovníku ≈ 1 z 30 000 možností
+const GUESSES_PER_SECOND = 1e10;
+const WORD_BITS = Math.log2(30000);
 const SECONDS_PER_YEAR = 365.25 * 24 * 3600;
 const WORDS_SORTED = [...COMMON_WORDS].sort((a, b) => b.length - a.length);
 const LEET = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s", "!": "i" };
@@ -13,7 +12,6 @@ function plural(n, one, few, many) {
   return many;
 }
 
-// Převede sekundy na čitelný čas
 export function formatTime(seconds) {
   if (seconds < 1) return "okamžitě";
 
@@ -61,9 +59,7 @@ function fromLeet(text) {
   return text.split("").map(ch => LEET[ch] || ch).join("");
 }
 
-// Najde vzor (slovo, rok, řadu, opakování) začínající na pozici i
 function findPattern(plain, norm, i, charBits) {
-  // 1) Běžné slovo nebo jméno (i se záměnou písmen za čísla)
   for (const w of WORDS_SORTED) {
     if (norm.startsWith(w, i)) {
       const leetUsed = plain.substr(i, w.length) !== w;
@@ -75,13 +71,11 @@ function findPattern(plain, norm, i, charBits) {
     }
   }
 
-  // 2) Letopočet
   const year = plain.slice(i).match(/^(19|20)\d\d/);
   if (year) {
     return { length: 4, bits: 7, label: "Letopočet „" + year[0] + "“ – roky narození se zkoušejí mezi prvními" };
   }
 
-  // 3) Řada znaků (klávesnice, abeceda, čísla)
   let best = 0;
   for (const seq of KEYBOARD_SEQUENCES) {
     for (let len = Math.min(seq.length, plain.length - i); len >= 3 && len > best; len--) {
@@ -95,7 +89,6 @@ function findPattern(plain, norm, i, charBits) {
     return { length: best, bits: 6, label: "Řada znaků „" + plain.substr(i, best) + "“" };
   }
 
-  // 4) Opakovaný znak
   let rep = 1;
   while (i + rep < plain.length && plain[i + rep] === plain[i]) rep++;
   if (rep >= 3) {
@@ -112,7 +105,6 @@ export function analyze(pw) {
   const hasSymbol = /[^a-zA-Z0-9áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/.test(pw);
   const types = [hasLower, hasUpper, hasDigit, hasSymbol].filter(Boolean).length;
 
-  // Velikost „abecedy“, ze které je heslo složené
   const pool = (hasLower ? 26 : 0) + (hasUpper ? 26 : 0) + (hasDigit ? 10 : 0) + (hasSymbol ? 33 : 0);
   const charBits = Math.log2(Math.max(pool, 10));
 
@@ -139,7 +131,6 @@ export function analyze(pw) {
     }
   }
 
-  // V průměru útočník najde heslo v polovině všech pokusů
   const seconds = Math.pow(2, bits) / 2 / GUESSES_PER_SECOND;
 
   return {

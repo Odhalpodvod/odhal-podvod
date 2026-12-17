@@ -1,10 +1,4 @@
-// Scénáře pro cvičení „Podvodné hovory a QR kódy“
-// kind: "call" = telefonát (rozhovor se větví), "qr" = QR kód, který se dá naskenovat
-// Uzly (nodes): lines = co říká volající, choices = tvoje reakce (reply = co řekneš, action = co uděláš)
-// Konec: end: true, verdict "good" (+2) / "ok" (+1) / "bad" (0)
-
 export const CALL_SCENARIOS = [
-  // ===== 1) Falešný bankéř =====
   {
     id: "bankar",
     kind: "call",
@@ -69,7 +63,6 @@ export const CALL_SCENARIOS = [
     }
   },
 
-  // ===== 2) Přelepený QR kód na parkovacím automatu =====
   {
     id: "parkovani",
     kind: "qr",
@@ -111,7 +104,6 @@ export const CALL_SCENARIOS = [
     }
   },
 
-  // ===== 3) Falešná technická podpora =====
   {
     id: "podpora",
     kind: "call",
@@ -181,7 +173,6 @@ export const CALL_SCENARIOS = [
     }
   },
 
-  // ===== 4) QR kód s menu v restauraci (pravý) =====
   {
     id: "menu",
     kind: "qr",
@@ -216,7 +207,6 @@ export const CALL_SCENARIOS = [
     }
   },
 
-  // ===== 5) Napodobený hlas táty =====
   {
     id: "tata",
     kind: "call",

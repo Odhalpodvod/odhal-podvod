@@ -1,4 +1,3 @@
-// Nejpoužívanější hesla (ukázka – skutečné seznamy mají miliony položek)
 export const COMMON_PASSWORDS = [
   "123456", "123456789", "12345678", "12345", "1234567", "1234", "111111", "000000",
   "123123", "654321", "password", "password1", "password123", "heslo", "heslo1", "heslo123",
@@ -8,7 +7,6 @@ export const COMMON_PASSWORDS = [
   "sparta", "slavia", "matrix", "minecraft"
 ];
 
-// Běžná slova, jména, kluby a hry, které útočníci zkoušejí
 export const COMMON_WORDS = [
   "password", "heslo", "admin", "ahoj", "laska", "love", "kocka", "kocicka", "pejsek", "pes",
   "praha", "brno", "ostrava", "sparta", "slavia", "banik", "skola", "jaro", "leto", "zima",
@@ -19,16 +17,13 @@ export const COMMON_WORDS = [
   "pokemon", "roblox", "google", "facebook", "instagram", "tiktok", "netflix", "matrix"
 ];
 
-// Řady znaků na klávesnici a v abecedě
 export const KEYBOARD_SEQUENCES = [
   "qwertzuiop", "qwertyuiop", "asdfghjkl", "yxcvbnm", "zxcvbnm",
   "1234567890", "0987654321", "abcdefghijklmnopqrstuvwxyz"
 ];
 
-// Ukázková hesla k vyzkoušení
 export const SAMPLES = ["heslo123", "Pepa2008!", "P@ssw0rd", "kocka pes strom auto", "modry-slon-tanci-na-strese"];
 
-// Výzvy v laboratoři – check dostane výsledek analýzy hesla
 export const CHALLENGES = [
   {
     id: "rok",
@@ -56,7 +51,6 @@ export const CHALLENGES = [
   }
 ];
 
-// Které heslo je silnější? (stronger = "a" nebo "b")
 export const PAIRS = [
   {
     a: "kocicka123",
@@ -90,7 +84,6 @@ export const PAIRS = [
   }
 ];
 
-// Pravda, nebo mýtus? (truth: true = pravda, false = mýtus)
 export const MYTHS = [
   {
     statement: "Když mám jedno opravdu silné heslo, můžu ho používat všude.",

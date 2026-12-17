@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import Icon from "./Icon.jsx";
 
-// Obrazovka s výsledky – sdílená všemi moduly
 export default function ResultsCard({ icon, title, score, text, onRetry, retryLabel = "Zkusit znovu", children }) {
   return (
     <section className="container">

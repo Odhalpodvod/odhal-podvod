@@ -7,7 +7,6 @@ code {
   word-break: break-all;
 }
 
-/* ===== Anatomie adresy (úvod) ===== */
 .url-anatomy {
   font-family: Consolas, monospace;
   font-size: 1.2rem;
@@ -41,7 +40,6 @@ code {
 .ua-legend .sub { background: #64748b; }
 .ua-legend .main { background: #22c55e; }
 
-/* ===== Rozložení procvičování ===== */
 .practice {
   max-width: 1250px;
   display: grid;
@@ -79,7 +77,6 @@ code {
   40%, 80% { transform: translateX(6px); }
 }
 
-/* ===== Simulovaný prohlížeč ===== */
 .browser {
   background: #dee1e6;
   border-radius: 12px;
@@ -154,7 +151,6 @@ code {
 .url-main { color: #15803d; font-weight: 700; background: #dcfce7; }
 .url-dim { color: #94a3b8; }
 
-/* ===== Obsah stránky ===== */
 .browser-page { background: #fff; color: #1e293b; min-height: 440px; }
 .site-header {
   background: var(--brand);
@@ -202,7 +198,6 @@ code {
 .site-demo-note { font-size: .75rem; color: #94a3b8; margin-top: 12px; text-align: center; }
 .site-footer { text-align: center; font-size: .8rem; color: #94a3b8; padding: 20px; border-top: 1px solid #f1f5f9; }
 
-/* ===== Výsledek v prohlížeči ===== */
 .outcome {
   padding: 50px 28px;
   text-align: center;
@@ -222,7 +217,6 @@ code {
 .stolen-list { list-style: none; margin: 6px 0 16px; display: grid; gap: 6px; }
 .stolen-list li { background: rgba(255, 255, 255, .12); padding: 6px 14px; border-radius: 6px; }
 
-/* ===== Okno se zámkem ===== */
 .lock-warning {
   background: rgba(245, 158, 11, .12);
   border-left: 4px solid var(--warning);
@@ -232,7 +226,6 @@ code {
   font-size: .92rem;
 }
 
-/* ===== Mobil ===== */
 @media (max-width: 900px) {
   .practice { grid-template-columns: 1fr; }
   .task-panel { position: static; }

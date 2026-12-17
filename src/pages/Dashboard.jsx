@@ -12,7 +12,6 @@ export default function Dashboard() {
   const doneCount = MODULES.filter(m => user.modules[m.id]).length;
   const percent = Math.round((doneCount / MODULES.length) * 100);
 
-  // Malé zpoždění, aby byla vidět animace ukazatele postupu
   useEffect(() => {
     const timer = setTimeout(() => setBarWidth(percent), 100);
     return () => clearTimeout(timer);
@@ -20,7 +19,7 @@ export default function Dashboard() {
 
   function handleReset() {
     if (confirm("Opravdu chceš smazat veškerý postup?")) {
-      resetProgress(); // RequireUser nás pak sám pošle na úvod
+      resetProgress();
     }
   }
 
@@ -67,7 +66,6 @@ export default function Dashboard() {
   );
 }
 
-// Jedna karta modulu
 function ModuleCard({ module: m, index, result, unlocked }) {
   let status;
   if (result) status = <><Icon name="checkCircle" /> Hotovo – {result.score}/{result.max} bodů</>;

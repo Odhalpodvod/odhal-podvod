@@ -1,7 +1,3 @@
-// Scénáře pro modul "Podvodné e-maily"
-// phishing: true = podvod, false = bezpečný e-mail
-// clue = vysvětlení varovného znaku (část, kterou má žák označit)
-
 export const EMAILS = [
   {
     id: "banka",

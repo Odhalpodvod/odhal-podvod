@@ -7,7 +7,6 @@ code {
 }
 .btn:disabled { opacity: .5; cursor: default; }
 
-/* ===== Ukazatel kroků ===== */
 .stepper { list-style: none; display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
 .stepper li {
   flex: 1;
@@ -24,7 +23,6 @@ code {
 .stepper li.active { color: var(--text); border-color: var(--accent); }
 .stepper li.done { color: var(--success); }
 
-/* ===== Laboratoř ===== */
 .lab-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; align-items: start; }
 .lab-grid h2 { margin-bottom: 10px; }
 
@@ -96,7 +94,6 @@ code {
 .patterns-box ul { padding-left: 18px; }
 .assumption { color: var(--muted); font-size: .78rem; }
 
-/* ===== Výzvy ===== */
 .challenge {
   display: flex;
   gap: 12px;
@@ -118,7 +115,6 @@ code {
 .challenge-note { font-size: .8rem; color: var(--muted); margin: 6px 0 14px; }
 #lab-next { width: 100%; }
 
-/* ===== Kvízy ===== */
 .quiz-card { max-width: 760px; margin: 0 auto; }
 .quiz-progress { color: var(--muted); font-size: .9rem; font-weight: 600; margin-bottom: 6px; }
 .quiz-card h2 { margin-bottom: 16px; }
@@ -163,7 +159,6 @@ code {
 .myth-buttons { display: flex; gap: 12px; margin-bottom: 16px; }
 .myth-buttons .btn { flex: 1; padding: 16px; font-size: 1.1rem; }
 
-/* ===== Výsledky ===== */
 .takeaways {
   list-style: none;
   display: grid;
@@ -174,7 +169,6 @@ code {
 }
 .takeaways li { background: var(--surface-2); padding: 10px 12px; border-radius: 8px; font-size: .9rem; }
 
-/* ===== Mobil ===== */
 @media (max-width: 800px) {
   .lab-grid, .pair, .checklist, .takeaways { grid-template-columns: 1fr; }
   #pw-input { font-size: 1.1rem; }

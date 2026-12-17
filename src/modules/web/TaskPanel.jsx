@@ -1,6 +1,5 @@
 import Icon from "../../components/Icon.jsx";
 
-// Panel s úkolem vedle prohlížeče
 export default function TaskPanel({ site, index, total, step, domainAnswer, result, shakeKey, onDecide, onNext }) {
   const isLast = index === total - 1;
 
@@ -9,7 +8,6 @@ export default function TaskPanel({ site, index, total, step, domainAnswer, resu
       <div className="site-progress">Stránka {index + 1} z {total}</div>
       <div className="site-context">{site.context}</div>
 
-      {/* key se mění při „zatřesení“ → animace se spustí znovu */}
       <div className={"task" + (shakeKey > 0 ? " shake" : "")} key={shakeKey}>
         {step === "domain" && (
           <>

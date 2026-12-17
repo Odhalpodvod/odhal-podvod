@@ -45,7 +45,6 @@ export default function Home() {
         </ul>
 
         {user ? (
-          // Uživatel už existuje → nabídneme pokračování
           <div id="continue-box">
             <p>Vítej zpět, <strong>{user.name}</strong>.</p>
             <Link to="/dashboard" className="btn">Pokračovat <Icon name="arrowRight" /></Link>
@@ -54,7 +53,6 @@ export default function Home() {
             </button>
           </div>
         ) : (
-          // Nový uživatel → formulář na jméno
           <form onSubmit={handleSubmit}>
             <label htmlFor="name-input">Jak ti máme říkat?</label>
             <div className="row">

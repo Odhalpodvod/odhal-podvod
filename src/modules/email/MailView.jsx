@@ -3,7 +3,6 @@ import { canHover } from "../../utils/results.js";
 import Segment from "./Segment.jsx";
 import MailFeedback from "./MailFeedback.jsx";
 
-// Otevřený e-mail vpravo
 export default function MailView({
   email, result, flagged, viewRef,
   onToggle, onOpenLink, onHover, onDecide, onBack, onNext, hasNext
@@ -18,7 +17,6 @@ export default function MailView({
 
   const answered = Boolean(result);
 
-  // Pomocná funkce, ať nemusíme pořád opakovat stejné props
   const seg = s => (
     <Segment
       key={s.id}

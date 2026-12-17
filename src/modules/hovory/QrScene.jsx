@@ -1,12 +1,11 @@
 import Icon from "../../components/Icon.jsx";
 import QrCode from "./QrCode.jsx";
 
-// Místo s QR kódem a náhled po naskenování
 export default function QrScene({ scenario, scanned, outcome, onScan }) {
   let domain = scenario.url;
   try {
     domain = new URL(scenario.url).hostname.split(".").slice(-2).join(".");
-  } catch { /* necháme celou adresu */ }
+  } catch {  }
 
   return (
     <div className="qr-scene">

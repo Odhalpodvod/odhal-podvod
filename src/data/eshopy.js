@@ -1,7 +1,3 @@
-// Scénáře pro cvičení „Falešné e-shopy“
-// fake: true = podvodný obchod, false = důvěryhodný
-// flags = varovné signály, které má žák u podvodného obchodu najít (id ze SIGNALS)
-
 export const SIGNALS = [
   { id: "price", label: "Nereálně nízká cena" },
   { id: "contact", label: "Chybí IČO, adresa nebo telefon" },

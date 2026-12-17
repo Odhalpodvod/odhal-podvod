@@ -1,4 +1,3 @@
-// Pořadí určuje, jak se moduly odemykají
 export const MODULES = [
   {
     id: "email",
@@ -52,7 +51,7 @@ export const MODULES = [
   {
     id: "final",
     icon: "briefcase",
-    title: "Den v kanceláři",
+    title: "Závěrečná zkouška",
     desc: "Závěrečná výzva na čas – všechno dohromady. Na konci certifikát.",
     path: "/final",
     final: true

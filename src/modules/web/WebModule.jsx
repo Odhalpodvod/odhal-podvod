@@ -20,19 +20,17 @@ const MAX_POINTS = sites.length * 3;
 export default function WebModule() {
   const { user, saveModuleResult } = useProgress();
 
-  // ===== Stav =====
-  const [phase, setPhase] = useState("intro");         // "intro" → "practice" → "results"
-  const [index, setIndex] = useState(0);               // aktuální stránka
-  const [step, setStep] = useState("domain");          // "domain" → "decide" → "done"
+  const [phase, setPhase] = useState("intro");
+  const [index, setIndex] = useState(0);
+  const [step, setStep] = useState("domain");
   const [domainAnswer, setDomainAnswer] = useState(null);
-  const [results, setResults] = useState({});          // { idStránky: výsledek }
+  const [results, setResults] = useState({});
   const [lockOpen, setLockOpen] = useState(false);
   const [shakeKey, setShakeKey] = useState(0);
 
   const site = sites[index];
   const totalPoints = Object.values(results).reduce((sum, r) => sum + r.points, 0);
 
-  // ===== Akce =====
   function start() {
     setPhase("practice");
     window.scrollTo(0, 0);
@@ -43,10 +41,9 @@ export default function WebModule() {
     setStep("decide");
   }
 
-  // Tlačítko „Přihlásit“ přímo na stránce
   function pageLogin() {
     if (step === "decide") decide(true);
-    else if (step === "domain") setShakeKey(k => k + 1); // nejdřív musí určit doménu
+    else if (step === "domain") setShakeKey(k => k + 1);
   }
 
   function decide(loggedIn) {
@@ -85,7 +82,6 @@ export default function WebModule() {
     window.scrollTo(0, 0);
   }
 
-  // ===== Vykreslení =====
   const topbar = <Topbar title="Falešné weby" icon="globe" score={totalPoints} />;
 
   if (phase === "intro") {
@@ -139,7 +135,6 @@ export default function WebModule() {
         </Browser>
       </section>
 
-      {/* Okno se zámkem (HTTPS) */}
       {lockOpen && (
         <Modal onClose={() => setLockOpen(false)}>
           {https ? (

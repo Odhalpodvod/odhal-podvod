@@ -2,7 +2,6 @@ import Icon from "../../components/Icon.jsx";
 import { shorten } from "../../utils/results.js";
 import { segLabel } from "./emailLogic.js";
 
-// Vyhodnocení po rozhodnutí
 export default function MailFeedback({ email, result, flagged }) {
   let title;
   if (result.correct) title = email.phishing ? "Správně, byl to podvod." : "Správně, tento e-mail je v pořádku.";

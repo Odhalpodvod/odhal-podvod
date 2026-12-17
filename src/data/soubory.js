@@ -1,9 +1,3 @@
-// Scénáře pro cvičení „Nebezpečné soubory a aktualizace“
-// window.type: popup | explorer | site | settings | chat  (jak simulované okno vypadá)
-// details: skryté informace, které se ukážou po kliknutí na „Zobrazit podrobnosti“
-// choices: reakce – verdict "good" (+2) / "ok" (+1) / "bad" (0)
-// Tlačítka v okně (buttons) jsou klikatelná a vedou na volbu s daným indexem (choice)
-
 export const FILE_SCENARIOS = [
   {
     id: "scareware",

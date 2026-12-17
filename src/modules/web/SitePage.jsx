@@ -1,6 +1,5 @@
 import Icon from "../../components/Icon.jsx";
 
-// Obsah stránky v prohlížeči (přihlašovací / platební formulář)
 export default function SitePage({ page, onLogin }) {
   return (
     <>
@@ -16,7 +15,6 @@ export default function SitePage({ page, onLogin }) {
         {page.fields.map(f => (
           <div key={f.label}>
             <label className="site-label">{f.label}</label>
-            {/* readOnly – nikdo nenapíše skutečné heslo */}
             <input className="site-input" type="text" value={f.value} readOnly />
           </div>
         ))}

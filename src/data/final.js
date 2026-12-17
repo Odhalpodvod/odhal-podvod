@@ -1,8 +1,3 @@
-// Úkoly závěrečné výzvy
-// type: email | url | sms | password | situation
-// answers: vlastní odpovědi (když chybí, použije se „Podvod“ / „V pořádku“)
-// correct: index správné odpovědi (0 = první)
-
 export const ITEMS = [
   {
     type: "email",

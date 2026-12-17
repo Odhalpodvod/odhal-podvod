@@ -1,4 +1,3 @@
-// Jednoduchý „QR kód“ – jen obrázek (vzor se vygeneruje z textu, nedá se opravdu naskenovat)
 const SIZE = 21;
 
 function isFinder(x, y) {

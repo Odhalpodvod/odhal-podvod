@@ -17,15 +17,14 @@ let bubbleId = 0;
 export default function HovoryModule() {
   const { saveModuleResult } = useProgress();
 
-  // ===== Stav =====
-  const [phase, setPhase] = useState("intro");     // "intro" → "practice" → "results"
+  const [phase, setPhase] = useState("intro");
   const [index, setIndex] = useState(0);
-  const [stage, setStage] = useState("incoming");  // hovor: "incoming" → "talk"; QR: "scan" → "scanned"
-  const [chat, setChat] = useState([]);            // přepis hovoru
+  const [stage, setStage] = useState("incoming");
+  const [chat, setChat] = useState([]);
   const [typing, setTyping] = useState(false);
   const [choices, setChoices] = useState(null);
   const [ending, setEnding] = useState(null);
-  const [seconds, setSeconds] = useState(0);       // délka hovoru
+  const [seconds, setSeconds] = useState(0);
   const [results, setResults] = useState({});
 
   const timers = useRef([]);
@@ -33,7 +32,6 @@ export default function HovoryModule() {
   const totalPoints = Object.values(results).reduce((s, r) => s + r.points, 0);
   const isLast = index === CALL_SCENARIOS.length - 1;
 
-  // ===== Časovače =====
   function later(fn, ms) {
     timers.current.push(setTimeout(fn, ms));
   }
@@ -43,14 +41,12 @@ export default function HovoryModule() {
   }
   useEffect(() => clearTimers, []);
 
-  // Délka hovoru běží, dokud hovor neskončí
   useEffect(() => {
     if (phase !== "practice" || stage !== "talk" || ending) return;
     const id = setInterval(() => setSeconds(s => s + 1), 1000);
     return () => clearInterval(id);
   }, [phase, stage, ending]);
 
-  // Uložení výsledku, když jsou hotové všechny situace
   useEffect(() => {
     if (CALL_SCENARIOS.every(s => results[s.id])) {
       const total = Object.values(results).reduce((s, r) => s + r.points, 0);
@@ -63,7 +59,6 @@ export default function HovoryModule() {
     setChat(prev => [...prev, bubble]);
   }
 
-  // ===== Průběh =====
   function startScenario(i) {
     clearTimers();
     const s = CALL_SCENARIOS[i];
@@ -87,7 +82,6 @@ export default function HovoryModule() {
     showLines(node.lines, 0, () => setChoices(node.choices));
   }
 
-  // Věty volajícího přicházejí postupně
   function showLines(lines, i, done) {
     if (i >= lines.length) {
       done();
@@ -108,7 +102,7 @@ export default function HovoryModule() {
   }
 
   function decline() {
-    setStage("talk"); // ukážeme obrazovku s výsledkem hovoru
+    setStage("talk");
     finish(scenario, scenario.nodes[scenario.decline]);
   }
 
@@ -148,7 +142,6 @@ export default function HovoryModule() {
     window.scrollTo(0, 0);
   }
 
-  // ===== Vykreslení =====
   const topbar = <Topbar title="Hovory a QR kódy" icon="phone" score={totalPoints} />;
 
   if (phase === "intro") {

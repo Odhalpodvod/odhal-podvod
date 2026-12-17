@@ -4,7 +4,6 @@ import { useProgress } from "../../hooks/useProgress.js";
 import Icon from "../../components/Icon.jsx";
 import { drawCertificate, downloadCanvas } from "./certificate.js";
 
-// Certifikát se jménem – nakreslený do canvasu, ke stažení jako PNG
 export default function Certificate() {
   const { user } = useProgress();
   const canvasRef = useRef(null);

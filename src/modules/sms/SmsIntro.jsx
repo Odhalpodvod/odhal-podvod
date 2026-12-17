@@ -1,7 +1,6 @@
 import Icon from "../../components/Icon.jsx";
 import ModuleTitle from "../../components/ModuleTitle.jsx";
 
-// Úvodní obrazovka modulu
 export default function SmsIntro({ onStart }) {
   return (
     <section className="container">

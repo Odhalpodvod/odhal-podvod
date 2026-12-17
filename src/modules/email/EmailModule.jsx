@@ -16,17 +16,15 @@ const MODULE_ID = "email";
 export default function EmailModule() {
   const { user, saveModuleResult } = useProgress();
 
-  // Připravená data (přepočítají se jen při změně jména)
   const emails = useMemo(() => EMAILS.map(e => prepareEmail(e, user.name)), [user.name]);
   const maxPoints = useMemo(() => maxPointsOf(emails), [emails]);
 
-  // ===== Stav =====
-  const [phase, setPhase] = useState("intro");     // "intro" → "inbox" → "results"
+  const [phase, setPhase] = useState("intro");
   const [currentId, setCurrentId] = useState(null);
-  const [flags, setFlags] = useState({});           // { idEmailu: [id částí] }
-  const [results, setResults] = useState({});       // { idEmailu: výsledek }
-  const [modalLink, setModalLink] = useState(null); // otevřený odkaz v okně
-  const [statusUrl, setStatusUrl] = useState(null); // adresa ve stavovém řádku (PC)
+  const [flags, setFlags] = useState({});
+  const [results, setResults] = useState({});
+  const [modalLink, setModalLink] = useState(null);
+  const [statusUrl, setStatusUrl] = useState(null);
   const viewRef = useRef(null);
 
   const current = emails.find(e => e.id === currentId);
@@ -39,10 +37,8 @@ export default function EmailModule() {
     }, 0);
   }
 
-  // ===== Akce =====
   function start() {
     setPhase("inbox");
-    // Na širší obrazovce rovnou otevřeme první e-mail
     if (window.matchMedia("(min-width: 801px)").matches) setCurrentId(emails[0].id);
   }
 
@@ -72,7 +68,6 @@ export default function EmailModule() {
     setStatusUrl(null);
     scrollTop();
 
-    // Když je hotovo všechno, uložíme výsledek modulu
     if (emails.every(e => newResults[e.id])) {
       const total = Object.values(newResults).reduce((s, r) => s + r.points, 0);
       saveModuleResult(MODULE_ID, total, maxPoints);
@@ -109,7 +104,6 @@ export default function EmailModule() {
     window.scrollTo(0, 0);
   }
 
-  // ===== Vykreslení =====
   const topbar = (
     <Topbar title="Podvodné e-maily" icon="mail" score={totalPoints} />
   );
@@ -163,7 +157,6 @@ export default function EmailModule() {
         />
       </section>
 
-      {/* Okno s adresou odkazu */}
       {modalLink && (
         <Modal onClose={() => setModalLink(null)}>
           <h3 className="with-icon"><Icon name="link" /> Kam vede tento odkaz?</h3>
@@ -189,7 +182,6 @@ export default function EmailModule() {
         </Modal>
       )}
 
-      {/* Stavový řádek (jako v prohlížeči při najetí na odkaz) */}
       {statusUrl && <div className="status-bar">{statusUrl}</div>}
     </>
   );

@@ -12,7 +12,6 @@ function Stars({ count }) {
   );
 }
 
-// Simulovaná stránka e-shopu v prohlížeči
 export default function ShopPage({ shop, openSection, onOpen, onBuy }) {
   const p = shop.product;
   const discount = p.oldPrice ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;

@@ -3,7 +3,6 @@ import Icon from "../../components/Icon.jsx";
 import { PAIRS } from "../../data/hesla.js";
 import { analyze, formatTime } from "./passwordLogic.js";
 
-// Které heslo je silnější?
 export default function PairsQuiz({ onAnswer, onFinish }) {
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState(null);

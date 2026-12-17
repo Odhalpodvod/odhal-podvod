@@ -16,14 +16,13 @@ let bubbleId = 0;
 export default function SmsModule() {
   const { saveModuleResult } = useProgress();
 
-  // ===== Stav =====
-  const [phase, setPhase] = useState("intro");     // "intro" → "practice" → "results"
-  const [index, setIndex] = useState(0);           // aktuální scénář
-  const [chat, setChat] = useState([]);            // bubliny v telefonu
-  const [typing, setTyping] = useState(false);     // animace „píše…“
-  const [choices, setChoices] = useState(null);    // nabízené reakce
-  const [ending, setEnding] = useState(null);      // konec scénáře (vyhodnocení)
-  const [results, setResults] = useState({});      // { idScénáře: { points, verdict } }
+  const [phase, setPhase] = useState("intro");
+  const [index, setIndex] = useState(0);
+  const [chat, setChat] = useState([]);
+  const [typing, setTyping] = useState(false);
+  const [choices, setChoices] = useState(null);
+  const [ending, setEnding] = useState(null);
+  const [results, setResults] = useState({});
   const [modalLink, setModalLink] = useState(null);
 
   const timers = useRef([]);
@@ -31,7 +30,6 @@ export default function SmsModule() {
   const scenario = SMS_SCENARIOS[index];
   const totalPoints = Object.values(results).reduce((s, r) => s + r.points, 0);
 
-  // ===== Časovače (zprávy přicházejí postupně) =====
   function later(fn, ms) {
     timers.current.push(setTimeout(fn, ms));
   }
@@ -39,10 +37,8 @@ export default function SmsModule() {
     timers.current.forEach(t => clearTimeout(t));
     timers.current = [];
   }
-  // Při odchodu ze stránky časovače zrušíme
   useEffect(() => clearTimers, []);
 
-  // Když jsou hotové všechny scénáře, uložíme výsledek
   useEffect(() => {
     if (SMS_SCENARIOS.every(s => results[s.id])) {
       const total = Object.values(results).reduce((s, r) => s + r.points, 0);
@@ -50,7 +46,6 @@ export default function SmsModule() {
     }
   }, [results, saveModuleResult]);
 
-  // Na mobilu po konci scénáře posuneme stránku k vyhodnocení
   useEffect(() => {
     if (ending && window.matchMedia("(max-width: 860px)").matches) {
       feedbackRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -62,7 +57,6 @@ export default function SmsModule() {
     setChat(prev => [...prev, bubble]);
   }
 
-  // ===== Přehrání příběhu =====
   function startScenario(i) {
     clearTimers();
     setIndex(i);
@@ -85,7 +79,6 @@ export default function SmsModule() {
     showMessages(node.messages, 0, () => setChoices(node.choices));
   }
 
-  // Zobrazí zprávy postupně (zprávy od druhé strany s animací „píše…“)
   function showMessages(messages, i, done) {
     if (i >= messages.length) {
       done();
@@ -138,7 +131,6 @@ export default function SmsModule() {
     window.scrollTo(0, 0);
   }
 
-  // ===== Vykreslení =====
   const topbar = <Topbar title="Podvodné SMS" icon="message" score={totalPoints} />;
 
   if (phase === "intro") {
@@ -179,7 +171,7 @@ export default function SmsModule() {
   let modalDomain = modalLink;
   try {
     if (modalLink) modalDomain = new URL(modalUrl).hostname.split(".").slice(-2).join(".");
-  } catch { /* necháme celý odkaz */ }
+  } catch {  }
 
   return (
     <>

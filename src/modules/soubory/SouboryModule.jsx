@@ -15,24 +15,22 @@ const VERDICT_ICON = { good: "checkCircle", ok: "info", bad: "xCircle" };
 export default function SouboryModule() {
   const { saveModuleResult } = useProgress();
 
-  // ===== Stav =====
-  const [phase, setPhase] = useState("intro");     // "intro" → "practice" → "results"
+  const [phase, setPhase] = useState("intro");
   const [index, setIndex] = useState(0);
   const [showDetails, setShowDetails] = useState(false);
-  const [results, setResults] = useState({});      // { idScénáře: { choice, points, verdict } }
+  const [results, setResults] = useState({});
 
   const scenario = FILE_SCENARIOS[index];
   const result = results[scenario.id];
   const totalPoints = Object.values(results).reduce((s, r) => s + r.points, 0);
   const isLast = index === FILE_SCENARIOS.length - 1;
 
-  // ===== Akce =====
   function choose(i) {
     if (result) return;
     const c = scenario.choices[i];
     const newResults = { ...results, [scenario.id]: { choice: i, points: c.points, verdict: c.verdict } };
     setResults(newResults);
-    setShowDetails(true); // po rozhodnutí ukážeme i podrobnosti
+    setShowDetails(true);
 
     if (FILE_SCENARIOS.every(s => newResults[s.id])) {
       const total = Object.values(newResults).reduce((s, r) => s + r.points, 0);
@@ -59,7 +57,6 @@ export default function SouboryModule() {
     window.scrollTo(0, 0);
   }
 
-  // ===== Vykreslení =====
   const topbar = <Topbar title="Nebezpečné soubory" icon="fileWarning" score={totalPoints} />;
 
   if (phase === "intro") {

@@ -6,7 +6,6 @@ function formatDuration(s) {
   return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
 }
 
-// Obrazovka telefonu při hovoru (příchozí hovor → přepis rozhovoru)
 export default function CallScreen({ scenario, stage, chat, typing, seconds, ended, onAccept, onDecline }) {
   const chatRef = useRef(null);
 

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { ProgressContext } from "./progressContext.js";
 
-// Stejný klíč jako ve staré verzi → postup uložený v prohlížeči zůstane
 const STORAGE_KEY = "odhalPodvod";
 
 function loadUser() {
@@ -14,10 +13,8 @@ function loadUser() {
 }
 
 export function ProgressProvider({ children }) {
-  // Při startu načteme uživatele z prohlížeče
   const [user, setUser] = useState(loadUser);
 
-  // Kdykoliv se uživatel změní, uložíme ho
   useEffect(() => {
     try {
       if (user) localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
@@ -27,12 +24,10 @@ export function ProgressProvider({ children }) {
     }
   }, [user]);
 
-  // Vytvoří nového uživatele
   function createUser(name) {
     setUser({ name, points: 0, modules: {} });
   }
 
-  // Uloží výsledek modulu (počítá se nejlepší pokus)
   function saveModuleResult(moduleId, score, max) {
     setUser(prev => {
       if (!prev) return prev;
@@ -48,7 +43,6 @@ export function ProgressProvider({ children }) {
     });
   }
 
-  // Uloží certifikát (jen když je lepší než předchozí)
   function saveCertificate(cert) {
     setUser(prev => {
       if (!prev) return prev;
@@ -59,7 +53,6 @@ export function ProgressProvider({ children }) {
     });
   }
 
-  // Smaže veškerý postup
   function resetProgress() {
     setUser(null);
   }

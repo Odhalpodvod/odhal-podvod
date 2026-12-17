@@ -1,10 +1,4 @@
-// Scénáře pro modul "Podvodné SMS"
-// from: "them" = zpráva od druhé strany, "notification" = systémové upozornění
-// Volba: text = co žák vybírá, reply = co „napíše“, action = co „udělá“, next = další uzel
-// Konec: verdict "good" (+2) / "ok" (+1) / "bad" (0)
-
 export const SMS_SCENARIOS = [
-  // ===== 1) Falešný doplatek za balík =====
   {
     id: "balik",
     contact: "+44 7700 900 123",
@@ -48,7 +42,6 @@ export const SMS_SCENARIOS = [
     }
   },
 
-  // ===== 2) Pravá SMS od dopravce =====
   {
     id: "doruceni",
     contact: "RychloPošta",
@@ -92,7 +85,6 @@ export const SMS_SCENARIOS = [
     }
   },
 
-  // ===== 3) „Ahoj mami, mám nové číslo“ =====
   {
     id: "mama",
     contact: "+420 777 123 456",
@@ -164,7 +156,6 @@ export const SMS_SCENARIOS = [
     }
   },
 
-  // ===== 4) Falešná výhra =====
   {
     id: "vyhra",
     contact: "INFO-VYHRA",
@@ -209,7 +200,6 @@ export const SMS_SCENARIOS = [
     }
   },
 
-  // ===== 5) Kamarád chce ověřovací kód =====
   {
     id: "kod",
     contact: "Tomáš",

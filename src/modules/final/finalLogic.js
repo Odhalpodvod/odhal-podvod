@@ -1,6 +1,5 @@
-// Konstanty a pomocné funkce závěrečné výzvy
-export const PASS_RATIO = 0.75;     // na certifikát je potřeba aspoň 75 % správně
-export const DEFAULT_TIME = 20;     // sekund na úkol
+export const PASS_RATIO = 0.75;
+export const DEFAULT_TIME = 20;
 export const DEFAULT_ANSWERS = ["Podvod", "V pořádku"];
 export const TYPE_LABELS = {
   email: "E-mail",
@@ -27,7 +26,6 @@ export function getAnswers(item) {
   return item.answers || DEFAULT_ANSWERS;
 }
 
-// Teoretické maximum: 100 + 100 za rychlost + bonus za sérii (max 100)
 export function maxScore(items) {
   return items.reduce((sum, _, i) => sum + 200 + Math.min(i * 20, 100), 0);
 }

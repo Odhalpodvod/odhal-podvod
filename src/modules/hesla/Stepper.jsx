@@ -4,7 +4,6 @@ const STEPS = [
   ["myths", "3. Pravda, nebo mýtus?"]
 ];
 
-// Ukazatel kroků nahoře
 export default function Stepper({ step }) {
   const currentIndex = STEPS.findIndex(([id]) => id === step);
   return (

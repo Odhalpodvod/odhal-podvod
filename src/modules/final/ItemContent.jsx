@@ -1,6 +1,5 @@
 import Icon from "../../components/Icon.jsx";
 
-// Obsah úkolu podle typu (e-mail, web, SMS, hesla, soubor, situace)
 export default function ItemContent({ item }) {
   const c = item.content;
 
@@ -66,7 +65,6 @@ export default function ItemContent({ item }) {
     );
   }
 
-  // situation
   return (
     <div className="mini-situation">
       <div className="sit-icon"><Icon name={c.icon || "users"} /></div>

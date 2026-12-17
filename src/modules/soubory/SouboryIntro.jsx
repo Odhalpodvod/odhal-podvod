@@ -1,7 +1,6 @@
 import Icon from "../../components/Icon.jsx";
 import ModuleTitle from "../../components/ModuleTitle.jsx";
 
-// Úvodní obrazovka cvičení
 export default function SouboryIntro({ onStart }) {
   return (
     <section className="container">

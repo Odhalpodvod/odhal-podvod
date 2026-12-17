@@ -15,19 +15,17 @@ const MAX_POINTS = maxPointsOf(SHOPS);
 export default function EshopModule() {
   const { saveModuleResult } = useProgress();
 
-  // ===== Stav =====
-  const [phase, setPhase] = useState("intro");       // "intro" → "practice" → "results"
+  const [phase, setPhase] = useState("intro");
   const [index, setIndex] = useState(0);
-  const [step, setStep] = useState("inspect");       // "inspect" → ("signals") → "done"
-  const [opened, setOpened] = useState([]);          // otevřené části obchodu
+  const [step, setStep] = useState("inspect");
+  const [opened, setOpened] = useState([]);
   const [openSection, setOpenSection] = useState(null);
-  const [selected, setSelected] = useState([]);      // označené signály
+  const [selected, setSelected] = useState([]);
   const [results, setResults] = useState({});
 
   const shop = SHOPS[index];
   const totalPoints = Object.values(results).reduce((s, r) => s + r.points, 0);
 
-  // ===== Akce =====
   function openPart(id) {
     setOpenSection(openSection === id ? null : id);
     if (!opened.includes(id)) setOpened([...opened, id]);
@@ -51,7 +49,6 @@ export default function EshopModule() {
     else setStep("signals");
   }
 
-  // Tlačítko „Koupit“ přímo na stránce obchodu
   function pageBuy() {
     if (step === "inspect" && opened.length >= 2) decide(true);
   }
@@ -85,7 +82,6 @@ export default function EshopModule() {
     window.scrollTo(0, 0);
   }
 
-  // ===== Vykreslení =====
   const topbar = <Topbar title="Falešné e-shopy" icon="cart" score={totalPoints} />;
 
   if (phase === "intro") {

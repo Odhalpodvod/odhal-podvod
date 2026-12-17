@@ -17,13 +17,11 @@ const MAX_POINTS = CHALLENGES.reduce((s, c) => s + c.points, 0) + PAIRS.length +
 export default function HeslaModule() {
   const { saveModuleResult } = useProgress();
 
-  // ===== Stav =====
-  const [phase, setPhase] = useState("intro");   // "intro" → "lab" → "pairs" → "myths" → "results"
-  const [done, setDone] = useState([]);           // splněné výzvy (id)
-  const [pairAnswers, setPairAnswers] = useState([]);   // true/false za každou dvojici
-  const [mythAnswers, setMythAnswers] = useState([]);   // true/false za každé tvrzení
+  const [phase, setPhase] = useState("intro");
+  const [done, setDone] = useState([]);
+  const [pairAnswers, setPairAnswers] = useState([]);
+  const [mythAnswers, setMythAnswers] = useState([]);
 
-  // Body se počítají z odpovědí (nemůžou se omylem přičíst dvakrát)
   const challengePoints = CHALLENGES.filter(c => done.includes(c.id)).reduce((s, c) => s + c.points, 0);
   const pairCorrect = pairAnswers.filter(Boolean).length;
   const mythCorrect = mythAnswers.filter(Boolean).length;
@@ -50,7 +48,6 @@ export default function HeslaModule() {
     goTo("intro");
   }
 
-  // ===== Vykreslení =====
   const topbar = <Topbar title="Silná hesla" icon="key" score={score} />;
 
   if (phase === "intro") {

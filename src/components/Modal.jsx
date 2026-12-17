@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 
-// Vyskakovací okno – zavře se klikem mimo okno nebo klávesou Escape
 export default function Modal({ onClose, children }) {
   useEffect(() => {
     function onKey(e) {

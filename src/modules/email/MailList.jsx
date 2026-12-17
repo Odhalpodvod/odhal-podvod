@@ -1,7 +1,6 @@
 import Icon from "../../components/Icon.jsx";
 import { shorten } from "../../utils/results.js";
 
-// Seznam e-mailů vlevo
 export default function MailList({ emails, results, currentId, onOpen }) {
   const left = emails.filter(e => !results[e.id]).length;
 

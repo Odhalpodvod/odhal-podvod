@@ -1,4 +1,3 @@
-/* ===== Úvod ===== */
 .card { background: var(--surface); border-radius: var(--radius); padding: 28px; }
 .intro-card { max-width: 760px; margin: 0 auto; }
 .intro-card h2 { font-size: 1.15rem; margin: 22px 0 10px; }
@@ -16,11 +15,9 @@
 }
 .scoring { color: var(--muted); font-size: .9rem; margin-bottom: 20px; }
 
-/* Text jen pro PC / jen pro mobil */
 @media (hover: none)  { .only-hover { display: none; } }
 @media (hover: hover) { .only-touch { display: none; } }
 
-/* ===== Schránka ===== */
 .inbox {
   display: grid;
   grid-template-columns: 340px 1fr;
@@ -63,7 +60,6 @@
 .mi-status.ok { color: var(--success); }
 .mi-status.bad { color: var(--danger); }
 
-/* ===== Detail e-mailu (světlý, jako skutečný klient) ===== */
 .mail-view {
   background: #f8fafc;
   color: #1e293b;
@@ -131,7 +127,6 @@
   word-break: break-all;
 }
 
-/* ===== Klikatelné části ===== */
 .seg {
   cursor: pointer;
   border-radius: 4px;
@@ -144,13 +139,10 @@
 .mail-link { color: #2563eb; text-decoration: underline; word-break: break-all; }
 
 .seg.flagged { background: #fee2e2; box-shadow: 0 0 0 2px #ef4444; }
-.seg.flagged::after { content: " 🚩"; }
 
 .seg.clue-found { background: #dcfce7; box-shadow: 0 0 0 2px #22c55e; }
-.seg.clue-found::after { content: " ✅"; }
 
 .seg.clue-missed { background: #ffedd5; box-shadow: 0 0 0 2px #f59e0b; animation: pulse 1.5s ease-in-out 3; }
-.seg.clue-missed::after { content: " 👀"; }
 
 .seg.false-flag { background: #f1f5f9; box-shadow: 0 0 0 2px #94a3b8; }
 .seg.false-flag::after { content: " (v pořádku)"; color: #64748b; font-size: .8em; }
@@ -159,7 +151,6 @@
   50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, .35); }
 }
 
-/* ===== Nápověda a rozhodnutí ===== */
 .mail-hint {
   background: #eff6ff;
   border: 1px solid #bfdbfe;
@@ -180,7 +171,6 @@
 
 .next-row { margin-top: 24px; }
 
-/* ===== Zpětná vazba ===== */
 .feedback { border-radius: 10px; padding: 18px 20px; margin-bottom: 22px; border: 2px solid; }
 .feedback.ok { background: #f0fdf4; border-color: #22c55e; }
 .feedback.bad { background: #fef2f2; border-color: #ef4444; }
@@ -194,7 +184,6 @@
 .clue-list li.missed { border-color: #f59e0b; }
 .fb-legend { font-size: .8rem; color: #64748b; margin-top: 10px; }
 
-/* ===== Okno s odkazem ===== */
 .modal {
   position: fixed;
   inset: 0;
@@ -221,7 +210,6 @@
 .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .modal-note { color: var(--muted); font-size: .8rem; margin-top: 14px; }
 
-/* ===== Stavový řádek ===== */
 .status-bar {
   position: fixed;
   left: 0;
@@ -240,13 +228,11 @@
   z-index: 50;
 }
 
-/* ===== Výsledky ===== */
 .results-card { max-width: 560px; margin: 40px auto; text-align: center; }
 .results-icon { font-size: 4rem; }
 .big-score { font-size: 2.6rem; font-weight: 800; color: var(--warning); margin: 8px 0; }
 .results-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
 
-/* ===== Mobil ===== */
 @media (max-width: 800px) {
   .inbox { display: block; height: auto; }
   .inbox.show-detail .mail-list { display: none; }

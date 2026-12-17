@@ -2,7 +2,6 @@ import { useState } from "react";
 import Icon from "../../components/Icon.jsx";
 import { MYTHS } from "../../data/hesla.js";
 
-// Pravda, nebo mýtus?
 export default function MythsQuiz({ onAnswer, onFinish }) {
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState(null);
