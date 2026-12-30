@@ -1,8 +1,10 @@
 import { useState } from "react";
 import Icon from "../../components/Icon.jsx";
-import { MYTHS } from "../../data/hesla.js";
+import { useLanguage } from "../../hooks/useLanguage.js";
 
 export default function MythsQuiz({ onAnswer, onFinish }) {
+  const { t, content } = useLanguage();
+  const { MYTHS } = content;
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState(null);
 
@@ -27,23 +29,23 @@ export default function MythsQuiz({ onAnswer, onFinish }) {
 
   return (
     <div className="card quiz-card">
-      <div className="quiz-progress">Tvrzení {index + 1} z {MYTHS.length}</div>
-      <h2>Pravda, nebo mýtus?</h2>
+      <div className="quiz-progress">{t("hesla.mythOf", { n: index + 1, total: MYTHS.length })}</div>
+      <h2>{t("hesla.mythsTitle")}</h2>
       <p className="myth-statement">{m.statement}</p>
 
       <div className="myth-buttons">
-        <button className="btn btn-safe" disabled={answered} onClick={() => pick(true)}><Icon name="check" /> Pravda</button>
-        <button className="btn btn-danger" disabled={answered} onClick={() => pick(false)}><Icon name="x" /> Mýtus</button>
+        <button className="btn btn-safe" disabled={answered} onClick={() => pick(true)}><Icon name="check" /> {t("hesla.truth")}</button>
+        <button className="btn btn-danger" disabled={answered} onClick={() => pick(false)}><Icon name="x" /> {t("hesla.myth")}</button>
       </div>
 
       {answered && (
         <>
           <div className={"quiz-feedback " + (correct ? "ok" : "bad")}>
-            <h3 className="with-icon"><Icon name={correct ? "checkCircle" : "xCircle"} /> {correct ? "Správně, +1 b." : "Tentokrát ne."}</h3>
+            <h3 className="with-icon"><Icon name={correct ? "checkCircle" : "xCircle"} /> {correct ? t("hesla.correctPoint") : t("hesla.notThisTime")}</h3>
             <p>{m.explanation}</p>
           </div>
           <button className="btn" onClick={next}>
-            {isLast ? "Zobrazit výsledky" : <>Další tvrzení <Icon name="arrowRight" /></>}
+            {isLast ? t("common.showResults") : <>{t("hesla.nextMyth")} <Icon name="arrowRight" /></>}
           </button>
         </>
       )}

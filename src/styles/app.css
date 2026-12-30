@@ -543,3 +543,28 @@
 .qr-domain strong { color: var(--warning); font-size: 1.05rem; }
 .qr-look { display: flex; gap: 8px; align-items: flex-start; color: var(--muted); font-size: .92rem; }
 .qr-look .icon { margin-top: 3px; }
+
+.lang-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--bg);
+  border: 1px solid var(--surface-2);
+  border-radius: 999px;
+}
+.lang-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.lang-btn:hover { color: var(--text); }
+.lang-btn.active { background: var(--accent); color: #0f172a; }
+.hero-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+.hero-top .logo { margin: 0; }

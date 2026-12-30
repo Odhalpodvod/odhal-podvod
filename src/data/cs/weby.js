@@ -1,3 +1,13 @@
+export const WEB_INTRO = {
+  main: "bankaplus.cz",
+  path: "/prihlaseni",
+  tlds: ".cz, .com…",
+  fakeUrl: "bankaplus.cz.overeni-uctu.com",
+  fakeOwner: "overeni-uctu.com",
+  typo1: "bankap1us.cz",
+  typo2: "rychl0shop.cz"
+};
+
 export const SITES = [
   {
     id: "banka-falesna",

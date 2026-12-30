@@ -1,7 +1,7 @@
-export function resultTier(pct, titles) {
-  if (pct >= 80) return { icon: "trophy", title: titles.great };
-  if (pct >= 50) return { icon: "checkCircle", title: "Dobrá práce" };
-  return { icon: "target", title: "Ještě to chce trénink" };
+export function resultTier(pct, great, t) {
+  if (pct >= 80) return { icon: "trophy", title: great };
+  if (pct >= 50) return { icon: "checkCircle", title: t("common.tierGood") };
+  return { icon: "target", title: t("common.tierTrain") };
 }
 
 export function shorten(text, max) {

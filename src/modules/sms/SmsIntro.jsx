@@ -1,44 +1,41 @@
 import Icon from "../../components/Icon.jsx";
 import ModuleTitle from "../../components/ModuleTitle.jsx";
+import Rich from "../../components/Rich.jsx";
+import { useT } from "../../hooks/useLanguage.js";
+
+const TIP_ICONS = ["help", "link", "clock", "creditCard", "gift"];
 
 export default function SmsIntro({ onStart }) {
+  const t = useT();
+
   return (
     <section className="container">
       <div className="card intro-card">
-        <ModuleTitle icon="message">Podvodné SMS a zprávy</ModuleTitle>
-        <p className="subtitle">
-          Podvodníci nepíšou jen e-maily. Čím dál častěji posílají SMS nebo zprávy na WhatsAppu –
-          tváří se jako dopravce, banka, soutěž, nebo dokonce jako někdo z tvé rodiny či kamarádů.
-        </p>
+        <ModuleTitle icon="message">{t("sms.introTitle")}</ModuleTitle>
+        <p className="subtitle">{t("sms.introText")}</p>
 
-        <h2>Na co si dát pozor</h2>
+        <h2>{t("common.watchOut")}</h2>
         <ul className="tips">
-          <li><Icon name="help" /><span><strong>Neznámé nebo zahraniční číslo</strong> – hlavně když se vydává za firmu nebo někoho blízkého.</span></li>
-          <li><Icon name="link" /><span><strong>Odkaz ve zprávě</strong> – zkontroluj hlavní doménu, nebo radši na odkaz vůbec neklikej.</span></li>
-          <li><Icon name="clock" /><span><strong>Spěch</strong> – „do 24 hodin“, „rychle prosím“, „za 2 hodiny propadne“.</span></li>
-          <li><Icon name="creditCard" /><span><strong>Žádost o peníze nebo kód</strong> – „mám nové číslo, pošli peníze“, „přepošli mi kód, co ti přišel“.</span></li>
-          <li><Icon name="gift" /><span><strong>Výhra, o kterou ses nesnažil</strong> – nemůžeš vyhrát soutěž, do které ses nepřihlásil.</span></li>
+          {t("sms.tips").map((tip, i) => (
+            <li key={i}><Icon name={TIP_ICONS[i]} /><span><Rich text={tip} /></span></li>
+          ))}
         </ul>
 
         <div className="scenario">
-          <strong>Zlaté pravidlo:</strong> když si nejsi jistý, <strong>ověř si to jinou cestou</strong> –
-          zavolej na číslo, které znáš, otevři oficiální aplikaci nebo se zeptej osobně.
+          <strong>{t("common.goldenRule")}</strong> <Rich text={t("sms.goldenRule")} />
         </div>
 
-        <h2>Jak na to</h2>
+        <h2>{t("common.howTo")}</h2>
         <ol className="steps">
-          <li>Přečti si situaci a zprávu, která ti přijde.</li>
+          <li>{t("sms.step1")}</li>
           <li>
-            <span className="only-hover">Klikni</span><span className="only-touch">Klepni</span> na odkaz
-            ve zprávě a podívej se, kam vede (nic se neotevře).
+            <span className="only-hover">{t("sms.step2Hover")}</span><span className="only-touch">{t("sms.step2Touch")}</span>{t("sms.step2Rest")}
           </li>
-          <li>Vyber, jak zareaguješ. Pozor – příběh pokračuje podle tvých odpovědí.</li>
+          <li>{t("sms.step3")}</li>
         </ol>
 
-        <p className="scoring">
-          Body: nejlepší reakce <strong>+2</strong> · ujde to <strong>+1</strong> · naletěl jsi <strong>0</strong>
-        </p>
-        <button onClick={onStart} className="btn">Zapnout telefon <Icon name="arrowRight" /></button>
+        <p className="scoring"><Rich text={t("common.scoringThree")} /></p>
+        <button onClick={onStart} className="btn">{t("sms.turnOn")} <Icon name="arrowRight" /></button>
       </div>
     </section>
   );

@@ -1,26 +1,4 @@
-export const COMMON_PASSWORDS = [
-  "123456", "123456789", "12345678", "12345", "1234567", "1234", "111111", "000000",
-  "123123", "654321", "password", "password1", "password123", "heslo", "heslo1", "heslo123",
-  "qwerty", "qwertz", "qwerty123", "qwertz123", "qwertzuiop", "abc123", "iloveyou",
-  "admin", "admin123", "welcome", "monkey", "dragon", "letmein", "football", "sunshine",
-  "princess", "superman", "1q2w3e4r", "aa123456", "ahoj", "ahoj123", "martin", "lucie",
-  "sparta", "slavia", "matrix", "minecraft"
-];
-
-export const COMMON_WORDS = [
-  "password", "heslo", "admin", "ahoj", "laska", "love", "kocka", "kocicka", "pejsek", "pes",
-  "praha", "brno", "ostrava", "sparta", "slavia", "banik", "skola", "jaro", "leto", "zima",
-  "podzim", "petr", "pavel", "jana", "tomas", "martin", "lucie", "michal", "honza", "karel",
-  "pepa", "jakub", "adam", "tereza", "katka", "anna", "david", "lukas", "filip", "nikola",
-  "qwerty", "qwertz", "iloveyou", "welcome", "dragon", "monkey", "master", "football",
-  "fotbal", "hokej", "sunshine", "princess", "superman", "batman", "minecraft", "fortnite",
-  "pokemon", "roblox", "google", "facebook", "instagram", "tiktok", "netflix", "matrix"
-];
-
-export const KEYBOARD_SEQUENCES = [
-  "qwertzuiop", "qwertyuiop", "asdfghjkl", "yxcvbnm", "zxcvbnm",
-  "1234567890", "0987654321", "abcdefghijklmnopqrstuvwxyz"
-];
+export const PHRASE_EXAMPLE = "modry-slon-tanci-na-strese";
 
 export const SAMPLES = ["heslo123", "Pepa2008!", "P@ssw0rd", "kocka pes strom auto", "modry-slon-tanci-na-strese"];
 
@@ -30,24 +8,21 @@ export const CHALLENGES = [
     level: 1,
     title: "Rozcvička",
     text: "Vytvoř heslo, jehož prolomení by trvalo aspoň 1 rok.",
-    points: 1,
-    check: a => a.years >= 1
+    points: 1
   },
   {
     id: "pevnost",
     level: 2,
     title: "Pevnost",
     text: "Heslo, které vydrží aspoň 1 000 let a má aspoň 3 druhy znaků (malá, velká, číslice, symboly).",
-    points: 2,
-    check: a => a.years >= 1000 && a.types >= 3
+    points: 2
   },
   {
     id: "fraze",
     level: 3,
     title: "Heslová fráze",
     text: "Aspoň 4 slova oddělená mezerou, pomlčkou nebo tečkou, celkem aspoň 20 znaků a odolnost aspoň 1 milion let.",
-    points: 2,
-    check: a => a.words >= 4 && a.length >= 20 && a.years >= 1e6
+    points: 2
   }
 ];
 

@@ -1,6 +1,8 @@
 import Icon from "../../components/Icon.jsx";
+import { useT } from "../../hooks/useLanguage.js";
 
 export default function MockWindow({ win, disabled, onButton }) {
+  const t = useT();
   const buttons = (win.buttons || []).map(b => (
     <button key={b.label} className="mock-btn" disabled={disabled} onClick={() => onButton(b.choice)}>
       {b.label}
@@ -26,13 +28,13 @@ export default function MockWindow({ win, disabled, onButton }) {
 
         {win.type === "explorer" && (
           <div className="explorer">
-            <div className="explorer-path"><Icon name="folder" /> Tento počítač › {win.title}</div>
+            <div className="explorer-path"><Icon name="folder" /> {t("soubory.thisPc")} › {win.title}</div>
             <div className="explorer-head">
-              <span>Název</span><span>Typ</span><span>Velikost</span>
+              <span>{t("soubory.colName")}</span><span>{t("soubory.colType")}</span><span>{t("soubory.colSize")}</span>
             </div>
             {win.files.map(f => (
               <div key={f.name} className={"explorer-row" + (f.highlight ? " highlight" : "")}>
-                <span className="ex-name"><Icon name={f.type === "Aplikace" ? "monitor" : "file"} /> {f.name}</span>
+                <span className="ex-name"><Icon name={f.app ? "monitor" : "file"} /> {f.name}</span>
                 <span>{f.type}</span>
                 <span>{f.size}</span>
               </div>
@@ -55,7 +57,7 @@ export default function MockWindow({ win, disabled, onButton }) {
         {win.type === "settings" && (
           <div className="mock-settings">
             <div className="settings-side">
-              <span>Systém</span><span>Síť</span><span>Soukromí</span><span className="active">Aktualizace</span>
+              <span>{t("soubory.settingsSystem")}</span><span>{t("soubory.settingsNetwork")}</span><span>{t("soubory.settingsPrivacy")}</span><span className="active">{t("soubory.settingsUpdate")}</span>
             </div>
             <div className="settings-main">
               <div className="settings-icon"><Icon name="refresh" /></div>
@@ -71,7 +73,7 @@ export default function MockWindow({ win, disabled, onButton }) {
             <div className="chat-msg">
               <div className="chat-avatar"><Icon name="user" /></div>
               <div>
-                <div className="chat-author">{win.author} <span>dnes 18:42</span></div>
+                <div className="chat-author">{win.author} <span>{t("common.todayAt", { time: "18:42" })}</span></div>
                 <p>{win.text}</p>
                 <div className="chat-file">
                   <Icon name="file" />

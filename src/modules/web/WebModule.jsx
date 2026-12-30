@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Topbar from "../../components/Topbar.jsx";
 import Icon from "../../components/Icon.jsx";
 import Modal from "../../components/Modal.jsx";
 import ResultsCard from "../../components/ResultsCard.jsx";
 import { useProgress } from "../../hooks/useProgress.js";
-import { SITES } from "../../data/weby.js";
+import { useLanguage } from "../../hooks/useLanguage.js";
 import { resultTier } from "../../utils/results.js";
 import { parseUrl, checkDomain, evaluateSite } from "./webLogic.js";
 import WebIntro from "./WebIntro.jsx";
@@ -14,21 +14,24 @@ import Outcome from "./Outcome.jsx";
 import TaskPanel from "./TaskPanel.jsx";
 
 const MODULE_ID = "web";
-const sites = SITES.map(s => ({ ...s, parsed: parseUrl(s.url) }));
-const MAX_POINTS = sites.length * 3;
 
 export default function WebModule() {
   const { user, saveModuleResult } = useProgress();
+  const { t, content } = useLanguage();
+  const { SITES } = content;
+  const sites = useMemo(() => SITES.map(s => ({ ...s, parsed: parseUrl(s.url) })), [SITES]);
+  const MAX_POINTS = sites.length * 3;
 
   const [phase, setPhase] = useState("intro");
   const [index, setIndex] = useState(0);
   const [step, setStep] = useState("domain");
-  const [domainAnswer, setDomainAnswer] = useState(null);
+  const [domainPick, setDomainPick] = useState(null);
   const [results, setResults] = useState({});
   const [lockOpen, setLockOpen] = useState(false);
   const [shakeKey, setShakeKey] = useState(0);
 
   const site = sites[index];
+  const domainAnswer = domainPick === null ? null : checkDomain(site.parsed, domainPick);
   const totalPoints = Object.values(results).reduce((sum, r) => sum + r.points, 0);
 
   function start() {
@@ -37,7 +40,7 @@ export default function WebModule() {
   }
 
   function pickDomain(i) {
-    setDomainAnswer(checkDomain(site.parsed, i));
+    setDomainPick(i);
     setStep("decide");
   }
 
@@ -66,7 +69,7 @@ export default function WebModule() {
     } else {
       setIndex(index + 1);
       setStep("domain");
-      setDomainAnswer(null);
+      setDomainPick(null);
       setShakeKey(0);
     }
     window.scrollTo(0, 0);
@@ -76,13 +79,13 @@ export default function WebModule() {
     setPhase("intro");
     setIndex(0);
     setStep("domain");
-    setDomainAnswer(null);
+    setDomainPick(null);
     setResults({});
     setShakeKey(0);
     window.scrollTo(0, 0);
   }
 
-  const topbar = <Topbar title="Falešné weby" icon="globe" score={totalPoints} />;
+  const topbar = <Topbar title={t("modules.web.title")} icon="globe" score={totalPoints} />;
 
   if (phase === "intro") {
     return <>{topbar}<WebIntro onStart={start} /></>;
@@ -90,7 +93,7 @@ export default function WebModule() {
 
   if (phase === "results") {
     const pct = Math.round((totalPoints / MAX_POINTS) * 100);
-    const tier = resultTier(pct, { great: "Výborně, falešný web tě nenachytá!" });
+    const tier = resultTier(pct, t("web.great"), t);
     const domains = Object.values(results).filter(r => r.domainCorrect).length;
     const decisions = Object.values(results).filter(r => r.decisionCorrect).length;
 
@@ -100,8 +103,8 @@ export default function WebModule() {
         <ResultsCard
           icon={tier.icon}
           title={tier.title}
-          score={`${totalPoints} / ${MAX_POINTS} bodů`}
-          text={`Správně jsi určil doménu u ${domains} z ${sites.length} stránek a správně ses rozhodl u ${decisions} z ${sites.length}. Další modul je odemčený!`}
+          score={t("common.scoreOf", { score: totalPoints, max: MAX_POINTS, count: MAX_POINTS })}
+          text={t("web.resultText", { domains, decisions, total: sites.length })}
           onRetry={retry}
         />
       </>
@@ -139,21 +142,18 @@ export default function WebModule() {
         <Modal onClose={() => setLockOpen(false)}>
           {https ? (
             <>
-              <h3 className="with-icon"><Icon name="lock" /> Spojení je šifrované</h3>
-              <p>Certifikát byl vydán pro: {site.parsed.host}. Data mezi tebou a touto stránkou nikdo cestou nepřečte.</p>
-              <p className="lock-warning">
-                Pozor: zámek NEZNAMENÁ, že je stránka pravá! Říká jen, že spojení je šifrované.
-                Podvodníci si HTTPS zařídí zdarma – vždy kontroluj doménu.
-              </p>
+              <h3 className="with-icon"><Icon name="lock" /> {t("web.secureTitle")}</h3>
+              <p>{t("web.secureText", { host: site.parsed.host })}</p>
+              <p className="lock-warning">{t("web.secureWarning")}</p>
             </>
           ) : (
             <>
-              <h3 className="with-icon"><Icon name="alert" /> Spojení není zabezpečené</h3>
-              <p>Stránka používá HTTP bez šifrování. Cokoliv sem napíšeš, může cestou někdo přečíst.</p>
-              <p className="lock-warning">Na stránku bez HTTPS nikdy nezadávej hesla ani platební údaje.</p>
+              <h3 className="with-icon"><Icon name="alert" /> {t("web.insecureTitle")}</h3>
+              <p>{t("web.insecureText")}</p>
+              <p className="lock-warning">{t("web.insecureWarning")}</p>
             </>
           )}
-          <button className="btn btn-secondary" onClick={() => setLockOpen(false)}>Zavřít</button>
+          <button className="btn btn-secondary" onClick={() => setLockOpen(false)}>{t("common.close")}</button>
         </Modal>
       )}
     </>

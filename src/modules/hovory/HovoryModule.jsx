@@ -3,32 +3,37 @@ import Topbar from "../../components/Topbar.jsx";
 import Icon from "../../components/Icon.jsx";
 import ResultsCard from "../../components/ResultsCard.jsx";
 import { useProgress } from "../../hooks/useProgress.js";
-import { CALL_SCENARIOS } from "../../data/hovory.js";
+import { useLanguage } from "../../hooks/useLanguage.js";
 import { resultTier } from "../../utils/results.js";
+import { resolveBubble } from "../sms/chatRefs.js";
 import HovoryIntro from "./HovoryIntro.jsx";
 import CallScreen from "./CallScreen.jsx";
 import QrScene from "./QrScene.jsx";
 
 const MODULE_ID = "hovory";
-const MAX_POINTS = CALL_SCENARIOS.length * 2;
 const VERDICT_ICON = { good: "checkCircle", ok: "info", bad: "xCircle" };
 let bubbleId = 0;
 
 export default function HovoryModule() {
   const { saveModuleResult } = useProgress();
+  const { t, content } = useLanguage();
+  const { CALL_SCENARIOS } = content;
+  const MAX_POINTS = CALL_SCENARIOS.length * 2;
 
   const [phase, setPhase] = useState("intro");
   const [index, setIndex] = useState(0);
   const [stage, setStage] = useState("incoming");
   const [chat, setChat] = useState([]);
   const [typing, setTyping] = useState(false);
-  const [choices, setChoices] = useState(null);
-  const [ending, setEnding] = useState(null);
+  const [choiceNode, setChoiceNode] = useState(null);
+  const [endingNode, setEndingNode] = useState(null);
   const [seconds, setSeconds] = useState(0);
   const [results, setResults] = useState({});
 
   const timers = useRef([]);
   const scenario = CALL_SCENARIOS[index];
+  const choices = choiceNode ? scenario.nodes[choiceNode].choices : null;
+  const ending = endingNode ? scenario.nodes[endingNode] : null;
   const totalPoints = Object.values(results).reduce((s, r) => s + r.points, 0);
   const isLast = index === CALL_SCENARIOS.length - 1;
 
@@ -36,26 +41,26 @@ export default function HovoryModule() {
     timers.current.push(setTimeout(fn, ms));
   }
   function clearTimers() {
-    timers.current.forEach(t => clearTimeout(t));
+    timers.current.forEach(id => clearTimeout(id));
     timers.current = [];
   }
   useEffect(() => clearTimers, []);
 
   useEffect(() => {
-    if (phase !== "practice" || stage !== "talk" || ending) return;
+    if (phase !== "practice" || stage !== "talk" || endingNode) return;
     const id = setInterval(() => setSeconds(s => s + 1), 1000);
     return () => clearInterval(id);
-  }, [phase, stage, ending]);
+  }, [phase, stage, endingNode]);
 
   useEffect(() => {
     if (CALL_SCENARIOS.every(s => results[s.id])) {
       const total = Object.values(results).reduce((s, r) => s + r.points, 0);
       saveModuleResult(MODULE_ID, total, MAX_POINTS);
     }
-  }, [results, saveModuleResult]);
+  }, [results, saveModuleResult, CALL_SCENARIOS, MAX_POINTS]);
 
-  function addBubble(msg) {
-    const bubble = { ...msg, id: ++bubbleId, time: "" };
+  function addBubble(ref) {
+    const bubble = { ...ref, id: ++bubbleId, time: "" };
     setChat(prev => [...prev, bubble]);
   }
 
@@ -66,23 +71,24 @@ export default function HovoryModule() {
     setStage(s.kind === "call" ? "incoming" : "scan");
     setChat([]);
     setTyping(false);
-    setChoices(null);
-    setEnding(null);
+    setChoiceNode(null);
+    setEndingNode(null);
     setSeconds(0);
     window.scrollTo(0, 0);
   }
 
   function playNode(s, nodeId) {
     const node = s.nodes[nodeId];
-    setChoices(null);
+    setChoiceNode(null);
     if (node.end) {
-      finish(s, node);
+      finish(s, nodeId);
       return;
     }
-    showLines(node.lines, 0, () => setChoices(node.choices));
+    showLines(s, nodeId, 0, () => setChoiceNode(nodeId));
   }
 
-  function showLines(lines, i, done) {
+  function showLines(s, nodeId, i, done) {
+    const lines = s.nodes[nodeId].lines;
     if (i >= lines.length) {
       done();
       return;
@@ -90,8 +96,8 @@ export default function HovoryModule() {
     setTyping(true);
     later(() => {
       setTyping(false);
-      addBubble({ from: "them", text: lines[i] });
-      showLines(lines, i + 1, done);
+      addBubble({ kind: "line", node: nodeId, i });
+      showLines(s, nodeId, i + 1, done);
     }, 800 + Math.min(lines[i].length * 12, 1400));
   }
 
@@ -103,26 +109,29 @@ export default function HovoryModule() {
 
   function decline() {
     setStage("talk");
-    finish(scenario, scenario.nodes[scenario.decline]);
+    finish(scenario, scenario.decline);
   }
 
   function scan() {
     setStage("scanned");
-    setChoices(scenario.nodes[scenario.start].choices);
+    setChoiceNode(scenario.start);
   }
 
-  function choose(choice) {
-    setChoices(null);
-    if (choice.reply) addBubble({ from: "me", text: choice.reply });
-    if (choice.action) addBubble({ from: "action", text: choice.action });
+  function choose(choiceIndex) {
+    const nodeId = choiceNode;
+    const choice = scenario.nodes[nodeId].choices[choiceIndex];
+    setChoiceNode(null);
+    if (choice.reply) addBubble({ kind: "reply", node: nodeId, choice: choiceIndex });
+    if (choice.action) addBubble({ kind: "action", node: nodeId, choice: choiceIndex });
     const s = scenario;
     later(() => playNode(s, choice.next), 700);
   }
 
-  function finish(s, node) {
-    if (s.kind === "call") addBubble({ from: "outcome", text: node.chatNote, verdict: node.verdict });
+  function finish(s, nodeId) {
+    const node = s.nodes[nodeId];
+    if (s.kind === "call") addBubble({ kind: "outcome", node: nodeId });
     setResults(prev => ({ ...prev, [s.id]: { points: node.points, verdict: node.verdict } }));
-    setEnding(node);
+    setEndingNode(nodeId);
   }
 
   function next() {
@@ -142,7 +151,7 @@ export default function HovoryModule() {
     window.scrollTo(0, 0);
   }
 
-  const topbar = <Topbar title="Hovory a QR kódy" icon="phone" score={totalPoints} />;
+  const topbar = <Topbar title={t("modules.hovory.title")} icon="phone" score={totalPoints} />;
 
   if (phase === "intro") {
     return <>{topbar}<HovoryIntro onStart={() => { setPhase("practice"); startScenario(0); }} /></>;
@@ -150,7 +159,7 @@ export default function HovoryModule() {
 
   if (phase === "results") {
     const pct = Math.round((totalPoints / MAX_POINTS) * 100);
-    const tier = resultTier(pct, { great: "Výborně, telefonem tě nikdo neoblafne" });
+    const tier = resultTier(pct, t("hovory.great"), t);
     const best = Object.values(results).filter(r => r.verdict === "good").length;
     return (
       <>
@@ -158,13 +167,15 @@ export default function HovoryModule() {
         <ResultsCard
           icon={tier.icon}
           title={tier.title}
-          score={`${totalPoints} / ${MAX_POINTS} bodů`}
-          text={`Nejlepší reakci jsi zvolil v ${best} z ${CALL_SCENARIOS.length} situací. Odemkla se závěrečná výzva.`}
+          score={t("common.scoreOf", { score: totalPoints, max: MAX_POINTS, count: MAX_POINTS })}
+          text={t("hovory.resultText", { best, total: CALL_SCENARIOS.length })}
           onRetry={retry}
         />
       </>
     );
   }
+
+  const resolvedChat = chat.map(b => resolveBubble(b, scenario, "lines")).filter(Boolean);
 
   return (
     <>
@@ -172,25 +183,29 @@ export default function HovoryModule() {
       <section className="container practice">
         <aside className="task-panel">
           <div className="site-progress">
-            {scenario.kind === "call" ? "Hovor" : "QR kód"} · situace {index + 1} z {CALL_SCENARIOS.length}
+            {t("hovory.progress", {
+              kind: scenario.kind === "call" ? t("hovory.call") : t("hovory.qr"),
+              n: index + 1,
+              total: CALL_SCENARIOS.length
+            })}
           </div>
           <div className="site-context">{scenario.context}</div>
 
           <div className="task">
             {!ending && !choices && (
               <p className="task-tip">
-                {stage === "incoming" && "Telefon zvoní. Přijmeš hovor, nebo ho odmítneš?"}
-                {stage === "talk" && "Poslouchej, co volající říká…"}
-                {stage === "scan" && "Naskenuj QR kód a podívej se, kam vede."}
+                {stage === "incoming" && t("hovory.tipIncoming")}
+                {stage === "talk" && t("hovory.tipTalk")}
+                {stage === "scan" && t("hovory.tipScan")}
               </p>
             )}
 
             {choices && (
               <>
-                <h3>{scenario.kind === "call" ? "Co odpovíš?" : "Co uděláš?"}</h3>
+                <h3>{scenario.kind === "call" ? t("hovory.whatAnswer") : t("common.whatWillYouDo")}</h3>
                 <div className="choice-list">
                   {choices.map((c, i) => (
-                    <button key={c.text} className="choice-option" onClick={() => choose(c)}>
+                    <button key={i} className="choice-option" onClick={() => choose(i)}>
                       <span className="choice-letter">{String.fromCharCode(65 + i)}</span>
                       <span>{c.text}</span>
                     </button>
@@ -203,11 +218,11 @@ export default function HovoryModule() {
               <>
                 <div className={"task-result " + (ending.verdict === "good" ? "ok" : ending.verdict === "ok" ? "meh" : "bad")}>
                   <h3 className="with-icon"><Icon name={VERDICT_ICON[ending.verdict]} /> {ending.title}</h3>
-                  <p className="fb-points">Získáno: +{ending.points} b. ze 2</p>
+                  <p className="fb-points">{t("common.gainedOfTwo", { count: ending.points })}</p>
                   <p>{ending.explanation}</p>
                 </div>
                 <button className="btn" onClick={next}>
-                  {isLast ? "Zobrazit výsledky" : <>Další situace <Icon name="arrowRight" /></>}
+                  {isLast ? t("common.showResults") : <>{t("common.nextSituation")} <Icon name="arrowRight" /></>}
                 </button>
               </>
             )}
@@ -218,7 +233,7 @@ export default function HovoryModule() {
           <CallScreen
             scenario={scenario}
             stage={stage}
-            chat={chat}
+            chat={resolvedChat}
             typing={typing}
             seconds={seconds}
             ended={Boolean(ending)}

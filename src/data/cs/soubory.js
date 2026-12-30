@@ -47,7 +47,7 @@ export const FILE_SCENARIOS = [
       title: "Stažené soubory",
       files: [
         { name: "rozvrh_tyden_49.pdf", type: "Dokument PDF", size: "180 kB" },
-        { name: "faktura_2026_11.pdf", type: "Aplikace", size: "2,1 MB", highlight: true },
+        { name: "faktura_2026_11.pdf", type: "Aplikace", size: "2,1 MB", highlight: true, app: true },
         { name: "fotky_vylet.zip", type: "Komprimovaná složka", size: "48 MB" }
       ]
     },

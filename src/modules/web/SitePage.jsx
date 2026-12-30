@@ -1,6 +1,9 @@
 import Icon from "../../components/Icon.jsx";
+import { useT } from "../../hooks/useLanguage.js";
 
 export default function SitePage({ page, onLogin }) {
+  const t = useT();
+
   return (
     <>
       <div className="site-header">
@@ -20,7 +23,7 @@ export default function SitePage({ page, onLogin }) {
         ))}
 
         <button className="site-btn" onClick={onLogin}>{page.button}</button>
-        <p className="site-demo-note">Údaje jsou vymyšlené – do cvičení nikdy nepiš svá skutečná hesla.</p>
+        <p className="site-demo-note">{t("web.demoNote")}</p>
       </div>
 
       {page.footer && <div className="site-footer">{page.footer}</div>}

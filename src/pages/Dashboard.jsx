@@ -4,9 +4,11 @@ import Topbar from "../components/Topbar.jsx";
 import Icon from "../components/Icon.jsx";
 import { MODULES } from "../data/modules.js";
 import { useProgress } from "../hooks/useProgress.js";
+import { useT } from "../hooks/useLanguage.js";
 
 export default function Dashboard() {
   const { user, resetProgress } = useProgress();
+  const t = useT();
   const [barWidth, setBarWidth] = useState(0);
 
   const doneCount = MODULES.filter(m => user.modules[m.id]).length;
@@ -18,7 +20,7 @@ export default function Dashboard() {
   }, [percent]);
 
   function handleReset() {
-    if (confirm("Opravdu chceš smazat veškerý postup?")) {
+    if (confirm(t("dashboard.confirmReset"))) {
       resetProgress();
     }
   }
@@ -27,16 +29,14 @@ export default function Dashboard() {
     <>
       <Topbar />
       <main className="container">
-        <h1>Ahoj, {user.name}</h1>
-        <p className="subtitle">
-          Projdi cvičení postupně – další se odemkne, až dokončíš to předchozí. Na konci tě čeká závěrečná výzva.
-        </p>
+        <h1>{t("dashboard.hello", { name: user.name })}</h1>
+        <p className="subtitle">{t("dashboard.subtitle")}</p>
 
         <div className="progress">
           <div className="progress-bar" style={{ width: barWidth + "%" }} />
         </div>
         <p className="progress-text">
-          Dokončeno {doneCount} z {MODULES.length} ({percent} %)
+          {t("dashboard.progress", { done: doneCount, total: MODULES.length, percent })}
         </p>
 
         <div className="modules">
@@ -54,12 +54,12 @@ export default function Dashboard() {
         {user.certificate && (
           <Link to="/final?cert=1" className="cert-banner">
             <Icon name="award" size={28} />
-            <span><strong>Máš certifikát.</strong> Klikni a stáhni si ho.</span>
+            <span><strong>{t("dashboard.certTitle")}</strong> {t("dashboard.certText")}</span>
           </Link>
         )}
 
         <button onClick={handleReset} className="btn btn-secondary">
-          <Icon name="trash" /> Smazat postup
+          <Icon name="trash" /> {t("dashboard.reset")}
         </button>
       </main>
     </>
@@ -67,10 +67,12 @@ export default function Dashboard() {
 }
 
 function ModuleCard({ module: m, index, result, unlocked }) {
+  const t = useT();
+
   let status;
-  if (result) status = <><Icon name="checkCircle" /> Hotovo – {result.score}/{result.max} bodů</>;
-  else if (unlocked) status = <>Začít <Icon name="arrowRight" /></>;
-  else status = <><Icon name="lock" /> Zamčeno</>;
+  if (result) status = <><Icon name="checkCircle" /> {t("dashboard.done", { score: result.score, max: result.max, count: result.max })}</>;
+  else if (unlocked) status = <>{t("dashboard.start")} <Icon name="arrowRight" /></>;
+  else status = <><Icon name="lock" /> {t("dashboard.locked")}</>;
 
   const className = "module-card" + (unlocked ? "" : " locked") + (result ? " done" : "") + (m.final ? " final" : "");
 
@@ -78,10 +80,10 @@ function ModuleCard({ module: m, index, result, unlocked }) {
     <>
       <div className="module-head">
         <div className="module-icon"><Icon name={m.icon} /></div>
-        <span className="module-number">{m.final ? "Finále" : `Cvičení ${index + 1}`}</span>
+        <span className="module-number">{m.final ? t("dashboard.final") : t("dashboard.exercise", { n: index + 1 })}</span>
       </div>
-      <h3>{m.title}</h3>
-      <p>{m.desc}</p>
+      <h3>{t(`modules.${m.id}.title`)}</h3>
+      <p>{t(`modules.${m.id}.desc`)}</p>
       <div className="module-status">{status}</div>
     </>
   );

@@ -1,5 +1,6 @@
 import Icon from "../../components/Icon.jsx";
 import { canHover } from "../../utils/results.js";
+import { useT } from "../../hooks/useLanguage.js";
 import Segment from "./Segment.jsx";
 import MailFeedback from "./MailFeedback.jsx";
 
@@ -7,10 +8,12 @@ export default function MailView({
   email, result, flagged, viewRef,
   onToggle, onOpenLink, onHover, onDecide, onBack, onNext, hasNext
 }) {
+  const t = useT();
+
   if (!email) {
     return (
       <article className="mail-view" ref={viewRef}>
-        <div className="mail-empty"><Icon name="mail" size={40} /><span>Vyber e-mail ze seznamu</span></div>
+        <div className="mail-empty"><Icon name="mail" size={40} /><span>{t("email.pickEmail")}</span></div>
       </article>
     );
   }
@@ -31,7 +34,7 @@ export default function MailView({
 
   return (
     <article className="mail-view" ref={viewRef}>
-      <button className="back-btn" onClick={onBack}><Icon name="chevronLeft" /> Zpět na seznam</button>
+      <button className="back-btn" onClick={onBack}><Icon name="chevronLeft" /> {t("email.backToList")}</button>
 
       {answered && <MailFeedback email={email} result={result} flagged={flagged} />}
 
@@ -59,21 +62,19 @@ export default function MailView({
           <div className="mail-hint">
             <Icon name="lightbulb" />
             <span>
-              {canHover
-                ? "Klikni na všechno, co ti připadá podezřelé. Když najedeš myší na odkaz, dole uvidíš, kam vede. Pak se rozhodni."
-                : "Klepni na všechno, co ti připadá podezřelé. Klepnutím na odkaz uvidíš, kam vede. Pak se rozhodni."}
+              {canHover ? t("email.hintHover") : t("email.hintTouch")}
             </span>
           </div>
           <div className="decision">
-            <div className="flag-count">Označeno: {flagged.length}</div>
-            <button className="btn btn-safe" onClick={() => onDecide(false)}><Icon name="check" /> Bezpečný e-mail</button>
-            <button className="btn btn-danger" onClick={() => onDecide(true)}><Icon name="flag" /> Je to podvod</button>
+            <div className="flag-count">{t("email.flagged", { count: flagged.length })}</div>
+            <button className="btn btn-safe" onClick={() => onDecide(false)}><Icon name="check" /> {t("email.safe")}</button>
+            <button className="btn btn-danger" onClick={() => onDecide(true)}><Icon name="flag" /> {t("email.phishing")}</button>
           </div>
         </>
       ) : (
         <div className="next-row">
           <button className="btn" onClick={onNext}>
-            {hasNext ? <>Další e-mail <Icon name="arrowRight" /></> : "Zobrazit výsledky"}
+            {hasNext ? <>{t("email.next")} <Icon name="arrowRight" /></> : t("common.showResults")}
           </button>
         </div>
       )}

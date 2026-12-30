@@ -1,7 +1,9 @@
 import Icon from "../../components/Icon.jsx";
 import UrlBar from "./UrlBar.jsx";
+import { useT } from "../../hooks/useLanguage.js";
 
 export default function Browser({ site, checking, onPickDomain, onLock, children }) {
+  const t = useT();
   const https = site.parsed.protocol === "https";
 
   return (
@@ -18,10 +20,10 @@ export default function Browser({ site, checking, onPickDomain, onLock, children
         <div className={"address-bar" + (checking ? " checking" : "")}>
           <button
             className={"lock-btn" + (https ? "" : " insecure")}
-            title="Informace o zabezpečení"
+            title={t("web.securityInfo")}
             onClick={onLock}
           >
-            {https ? <Icon name="lock" /> : <><Icon name="alert" /> Nezabezpečeno</>}
+            {https ? <Icon name="lock" /> : <><Icon name="alert" /> {t("web.notSecure")}</>}
           </button>
           <UrlBar parsed={site.parsed} checking={checking} onPick={onPickDomain} />
         </div>

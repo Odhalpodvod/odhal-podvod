@@ -1,15 +1,18 @@
 import Icon from "../../components/Icon.jsx";
 import { shorten } from "../../utils/results.js";
+import { useT } from "../../hooks/useLanguage.js";
 import { segLabel } from "./emailLogic.js";
 
 export default function MailFeedback({ email, result, flagged }) {
-  let title;
-  if (result.correct) title = email.phishing ? "Správně, byl to podvod." : "Správně, tento e-mail je v pořádku.";
-  else title = email.phishing ? "Pozor – tohle byl podvod." : "Tento e-mail byl ve skutečnosti v pořádku.";
+  const t = useT();
 
-  let pts = `Získáno: +${result.points} b.`;
-  if (result.totalClues > 0) pts += ` · Varovné znaky: ${result.found} z ${result.totalClues}`;
-  if (result.falseFlags > 0) pts += ` · Zbytečně označeno: ${result.falseFlags}× (−${result.falseFlags})`;
+  let title;
+  if (result.correct) title = email.phishing ? t("email.fbCorrectPhish") : t("email.fbCorrectSafe");
+  else title = email.phishing ? t("email.fbWrongPhish") : t("email.fbWrongSafe");
+
+  let pts = t("common.gained", { count: result.points });
+  if (result.totalClues > 0) pts += t("email.fbClues", { found: result.found, total: result.totalClues });
+  if (result.falseFlags > 0) pts += t("email.fbFalse", { count: result.falseFlags });
 
   const clues = email.segments.filter(s => s.clue);
 
@@ -26,15 +29,13 @@ export default function MailFeedback({ email, result, flagged }) {
               const found = flagged.includes(s.id);
               return (
                 <li key={s.id} className={found ? "found" : "missed"}>
-                  <strong>{found ? "Našel jsi" : "Přehlédl jsi"} – {segLabel(s, shorten)}: </strong>
+                  <strong>{found ? t("email.found") : t("email.missed")} – {segLabel(s, shorten, t)}: </strong>
                   {s.clue}
                 </li>
               );
             })}
           </ul>
-          <p className="fb-legend">
-            V e-mailu níže: zeleně = našel jsi · oranžově = přehlédl jsi · šedě = označil jsi zbytečně
-          </p>
+          <p className="fb-legend">{t("email.legend")}</p>
         </>
       )}
     </div>

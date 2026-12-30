@@ -36,10 +36,10 @@ export function evaluate(email, flagged, saysPhishing) {
   return { correct, found, totalClues: clueSegs.length, falseFlags, points };
 }
 
-export function segLabel(seg, shorten) {
-  if (seg.kind === "from") return "Odesílatel";
-  if (seg.kind === "subject") return "Předmět";
-  if (seg.kind === "link") return "Odkaz";
-  if (seg.kind === "attachment") return "Příloha";
-  return "„" + shorten(seg.text, 45) + "“";
+export function segLabel(seg, shorten, t) {
+  if (seg.kind === "from") return t("email.segFrom");
+  if (seg.kind === "subject") return t("email.segSubject");
+  if (seg.kind === "link") return t("email.segLink");
+  if (seg.kind === "attachment") return t("email.segAttachment");
+  return t("email.quote", { text: shorten(seg.text, 45) });
 }

@@ -3,7 +3,7 @@ import Topbar from "../../components/Topbar.jsx";
 import Icon from "../../components/Icon.jsx";
 import ResultsCard from "../../components/ResultsCard.jsx";
 import { useProgress } from "../../hooks/useProgress.js";
-import { CHALLENGES, PAIRS, MYTHS } from "../../data/hesla.js";
+import { useLanguage } from "../../hooks/useLanguage.js";
 import { resultTier } from "../../utils/results.js";
 import HeslaIntro from "./HeslaIntro.jsx";
 import Stepper from "./Stepper.jsx";
@@ -12,10 +12,13 @@ import PairsQuiz from "./PairsQuiz.jsx";
 import MythsQuiz from "./MythsQuiz.jsx";
 
 const MODULE_ID = "hesla";
-const MAX_POINTS = CHALLENGES.reduce((s, c) => s + c.points, 0) + PAIRS.length + MYTHS.length;
+const TAKEAWAY_ICONS = ["listChecks", "users", "key", "smartphone"];
 
 export default function HeslaModule() {
   const { saveModuleResult } = useProgress();
+  const { t, content } = useLanguage();
+  const { CHALLENGES, PAIRS, MYTHS } = content;
+  const MAX_POINTS = CHALLENGES.reduce((s, c) => s + c.points, 0) + PAIRS.length + MYTHS.length;
 
   const [phase, setPhase] = useState("intro");
   const [done, setDone] = useState([]);
@@ -48,7 +51,7 @@ export default function HeslaModule() {
     goTo("intro");
   }
 
-  const topbar = <Topbar title="Silná hesla" icon="key" score={score} />;
+  const topbar = <Topbar title={t("modules.hesla.title")} icon="key" score={score} />;
 
   if (phase === "intro") {
     return <>{topbar}<HeslaIntro onStart={() => goTo("lab")} /></>;
@@ -56,22 +59,25 @@ export default function HeslaModule() {
 
   if (phase === "results") {
     const pct = Math.round((score / MAX_POINTS) * 100);
-    const tier = resultTier(pct, { great: "Výborně, hesla máš v malíčku!" });
+    const tier = resultTier(pct, t("hesla.great"), t);
     return (
       <>
         {topbar}
         <ResultsCard
           icon={tier.icon}
           title={tier.title}
-          score={`${score} / ${MAX_POINTS} bodů`}
-          text={`Výzvy: ${done.length}/${CHALLENGES.length} · Dvojice: ${pairCorrect}/${PAIRS.length} · Mýty: ${mythCorrect}/${MYTHS.length}. Další modul je odemčený!`}
+          score={t("common.scoreOf", { score, max: MAX_POINTS, count: MAX_POINTS })}
+          text={t("hesla.resultText", {
+            challenges: done.length, challengesTotal: CHALLENGES.length,
+            pairs: pairCorrect, pairsTotal: PAIRS.length,
+            myths: mythCorrect, mythsTotal: MYTHS.length
+          })}
           onRetry={retry}
         >
           <ul className="takeaways">
-            <li><Icon name="listChecks" /> Délka je víc než složitost</li>
-            <li><Icon name="users" /> Každý účet jiné heslo</li>
-            <li><Icon name="key" /> Správce hesel si pamatuje za tebe</li>
-            <li><Icon name="smartphone" /> Zapni si dvoufázové ověření</li>
+            {t("hesla.takeaways").map((text, i) => (
+              <li key={i}><Icon name={TAKEAWAY_ICONS[i]} /> {text}</li>
+            ))}
           </ul>
         </ResultsCard>
       </>

@@ -4,7 +4,7 @@ import Icon from "../../components/Icon.jsx";
 import Modal from "../../components/Modal.jsx";
 import ResultsCard from "../../components/ResultsCard.jsx";
 import { useProgress } from "../../hooks/useProgress.js";
-import { EMAILS } from "../../data/emails.js";
+import { useLanguage } from "../../hooks/useLanguage.js";
 import { hostOf, resultTier } from "../../utils/results.js";
 import { prepareEmail, maxPointsOf, evaluate } from "./emailLogic.js";
 import EmailIntro from "./EmailIntro.jsx";
@@ -15,8 +15,10 @@ const MODULE_ID = "email";
 
 export default function EmailModule() {
   const { user, saveModuleResult } = useProgress();
+  const { t, content } = useLanguage();
+  const { EMAILS } = content;
 
-  const emails = useMemo(() => EMAILS.map(e => prepareEmail(e, user.name)), [user.name]);
+  const emails = useMemo(() => EMAILS.map(e => prepareEmail(e, user.name)), [EMAILS, user.name]);
   const maxPoints = useMemo(() => maxPointsOf(emails), [emails]);
 
   const [phase, setPhase] = useState("intro");
@@ -105,7 +107,7 @@ export default function EmailModule() {
   }
 
   const topbar = (
-    <Topbar title="Podvodné e-maily" icon="mail" score={totalPoints} />
+    <Topbar title={t("modules.email.title")} icon="mail" score={totalPoints} />
   );
 
   if (phase === "intro") {
@@ -114,7 +116,7 @@ export default function EmailModule() {
 
   if (phase === "results") {
     const pct = Math.round((totalPoints / maxPoints) * 100);
-    const tier = resultTier(pct, { great: "Výborně, podvodníci u tebe nemají šanci!" });
+    const tier = resultTier(pct, t("email.great"), t);
     const correctCount = emails.filter(e => results[e.id]?.correct).length;
     const found = Object.values(results).reduce((s, r) => s + r.found, 0);
     const clues = Object.values(results).reduce((s, r) => s + r.totalClues, 0);
@@ -125,8 +127,8 @@ export default function EmailModule() {
         <ResultsCard
           icon={tier.icon}
           title={tier.title}
-          score={`${totalPoints} / ${maxPoints} bodů`}
-          text={`Správně jsi rozhodl u ${correctCount} z ${emails.length} e-mailů a našel jsi ${found} z ${clues} varovných znaků. Další modul je odemčený!`}
+          score={t("common.scoreOf", { score: totalPoints, max: maxPoints, count: maxPoints })}
+          text={t("email.resultText", { correct: correctCount, total: emails.length, found, clues })}
           onRetry={retry}
         />
       </>
@@ -135,6 +137,9 @@ export default function EmailModule() {
 
   const flaggedNow = current ? flags[current.id] || [] : [];
   const modalFlagged = modalLink ? (flags[modalLink.emailId] || []).includes(modalLink.seg.id) : false;
+  const modalSeg = modalLink
+    ? emails.find(e => e.id === modalLink.emailId)?.segments.find(s => s.id === modalLink.seg.id) ?? modalLink.seg
+    : null;
 
   return (
     <>
@@ -159,26 +164,24 @@ export default function EmailModule() {
 
       {modalLink && (
         <Modal onClose={() => setModalLink(null)}>
-          <h3 className="with-icon"><Icon name="link" /> Kam vede tento odkaz?</h3>
-          <p className="modal-label">Text odkazu v e-mailu:</p>
-          <p className="modal-url">{modalLink.seg.text}</p>
-          <p className="modal-label">Skutečná adresa:</p>
-          <p className="modal-url">{modalLink.seg.url}</p>
-          <p className="modal-domain">Doména: <strong>{hostOf(modalLink.seg.url)}</strong></p>
+          <h3 className="with-icon"><Icon name="link" /> {t("email.linkModalTitle")}</h3>
+          <p className="modal-label">{t("email.linkText")}</p>
+          <p className="modal-url">{modalSeg.text}</p>
+          <p className="modal-label">{t("email.realAddress")}</p>
+          <p className="modal-url">{modalSeg.url}</p>
+          <p className="modal-domain">{t("email.domain")} <strong>{hostOf(modalSeg.url)}</strong></p>
           <div className="modal-actions">
             {!results[modalLink.emailId] && (
               <button
                 className="btn btn-danger"
                 onClick={() => { toggleFlag(modalLink.emailId, modalLink.seg.id); setModalLink(null); }}
               >
-                {modalFlagged ? "Zrušit označení" : <><Icon name="flag" /> Označit jako podezřelé</>}
+                {modalFlagged ? t("email.unflag") : <><Icon name="flag" /> {t("email.flag")}</>}
               </button>
             )}
-            <button className="btn btn-secondary" onClick={() => setModalLink(null)}>Zavřít</button>
+            <button className="btn btn-secondary" onClick={() => setModalLink(null)}>{t("common.close")}</button>
           </div>
-          <p className="modal-note">
-            Tip: na mobilu se skutečná adresa zobrazí, když na odkaz podržíš prst. V simulaci se nic neotevře.
-          </p>
+          <p className="modal-note">{t("email.linkTip")}</p>
         </Modal>
       )}
 

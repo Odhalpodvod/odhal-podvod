@@ -4,18 +4,20 @@ import Topbar from "../../components/Topbar.jsx";
 import Icon from "../../components/Icon.jsx";
 import ResultsCard from "../../components/ResultsCard.jsx";
 import { useProgress } from "../../hooks/useProgress.js";
-import { ITEMS } from "../../data/final.js";
-import { DEFAULT_TIME, TYPE_LABELS, TYPE_ICONS, getAnswers, maxScore, passCount } from "./finalLogic.js";
+import { useLanguage } from "../../hooks/useLanguage.js";
+import { DEFAULT_TIME, TYPE_ICONS, getAnswers, maxScore, passCount } from "./finalLogic.js";
 import FinalIntro from "./FinalIntro.jsx";
 import ItemContent from "./ItemContent.jsx";
 import Certificate from "./Certificate.jsx";
 
 const MODULE_ID = "final";
-const COUNTDOWN = ["3", "2", "1", "Start"];
-const PASS = passCount(ITEMS);
 
 export default function FinalModule() {
   const { user, saveModuleResult, saveCertificate } = useProgress();
+  const { t, content } = useLanguage();
+  const { ITEMS } = content;
+  const PASS = passCount(ITEMS);
+  const COUNTDOWN = ["3", "2", "1", t("final.countdownStart")];
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [phase, setPhase] = useState(
@@ -62,7 +64,7 @@ export default function FinalModule() {
     function onKey(e) {
       if (!answered) {
         const n = parseInt(e.key, 10);
-        if (n >= 1 && n <= getAnswers(item).length) answer(n - 1);
+        if (n >= 1 && n <= getAnswers(item, t).length) answer(n - 1);
       } else if (e.key === "Enter") {
         e.preventDefault();
         goNext();
@@ -109,7 +111,7 @@ export default function FinalModule() {
     setStreak(newStreak);
     setBestStreak(Math.max(bestStreak, newStreak));
     setScore(score + gained);
-    setHistory([...history, { item, correct, timedOut: index === null }]);
+    setHistory([...history, { index: current, correct, timedOut: index === null }]);
     setFeedback({ correct, timedOut: index === null, gained, speedBonus, comboBonus });
 
     if (window.matchMedia("(max-width: 800px)").matches) {
@@ -148,7 +150,7 @@ export default function FinalModule() {
     window.scrollTo(0, 0);
   }
 
-  const topbar = <Topbar title="Závěrečná zkouška" icon="briefcase" score={score} />;
+  const topbar = <Topbar title={t("modules.final.title")} icon="briefcase" score={score} />;
 
   if (phase === "intro") {
     return (
@@ -183,49 +185,49 @@ export default function FinalModule() {
   if (phase === "end") {
     const passed = correctCount >= PASS;
     let icon, title;
-    if (correctCount === ITEMS.length) { icon = "trophy"; title = "Perfektní den – ani jedna chyba"; }
-    else if (passed) { icon = "award"; title = "Výcvik dokončen"; }
-    else if (correctCount >= PASS - 3) { icon = "checkCircle"; title = "Těsně vedle"; }
-    else { icon = "target"; title = "Ještě to chce trénink"; }
+    if (correctCount === ITEMS.length) { icon = "trophy"; title = t("final.titlePerfect"); }
+    else if (passed) { icon = "award"; title = t("final.titlePassed"); }
+    else if (correctCount >= PASS - 3) { icon = "checkCircle"; title = t("final.titleClose"); }
+    else { icon = "target"; title = t("final.titleTrain"); }
 
     const mistakes = history.filter(h => !h.correct);
 
     return (
       <>
         {topbar}
-        <ResultsCard icon={icon} title={title} score={`${score} bodů`} onRetry={retry} retryLabel="Hrát znovu">
+        <ResultsCard icon={icon} title={title} score={t("common.points", { count: score })} onRetry={retry} retryLabel={t("final.playAgain")}>
           <div className="stats-row">
-            <span className="stat"><Icon name="checkCircle" /> Správně: {correctCount} / {ITEMS.length}</span>
-            <span className="stat"><Icon name="flame" /> Nejdelší série: {bestStreak}</span>
-            <span className="stat"><Icon name="target" /> Maximum: {maxScore(ITEMS)} b.</span>
+            <span className="stat"><Icon name="checkCircle" /> {t("final.statCorrect", { correct: correctCount, total: ITEMS.length })}</span>
+            <span className="stat"><Icon name="flame" /> {t("final.statStreak", { count: bestStreak })}</span>
+            <span className="stat"><Icon name="target" /> {t("final.statMax", { count: maxScore(ITEMS) })}</span>
           </div>
 
           {passed ? (
-            <p className="pass-box">Získal jsi certifikát – najdeš ho níže a můžeš si ho stáhnout.</p>
+            <p className="pass-box">{t("final.passBox")}</p>
           ) : (
-            <p className="fail-box">
-              Na certifikát potřebuješ aspoň {PASS} správných odpovědí. Teď jich máš {correctCount}.
-              Projdi si chyby níže a zkus to znovu.
-            </p>
+            <p className="fail-box">{t("final.failBox", { pass: PASS, correct: correctCount })}</p>
           )}
 
           <div className="review">
             {mistakes.length > 0 ? (
               <>
-                <h3>Na co si příště dát pozor</h3>
+                <h3>{t("final.reviewTitle")}</h3>
                 <ul>
-                  {mistakes.map((m, i) => (
-                    <li key={i}>
-                      <strong>
-                        {TYPE_LABELS[m.item.type]} – {m.item.short}{m.timedOut ? " (čas vypršel)" : ""}:{" "}
-                      </strong>
-                      {m.item.explanation}
-                    </li>
-                  ))}
+                  {mistakes.map((m, i) => {
+                    const mItem = ITEMS[m.index];
+                    return (
+                      <li key={i}>
+                        <strong>
+                          {t("final.types." + mItem.type)} – {mItem.short}{m.timedOut ? t("final.timedOut") : ""}:{" "}
+                        </strong>
+                        {mItem.explanation}
+                      </li>
+                    );
+                  })}
                 </ul>
               </>
             ) : (
-              <p className="pass-box">Bez jediné chyby. Podvodníci u tebe nemají šanci.</p>
+              <p className="pass-box">{t("final.noMistakes")}</p>
             )}
           </div>
         </ResultsCard>
@@ -235,7 +237,7 @@ export default function FinalModule() {
     );
   }
 
-  const answers = getAnswers(item);
+  const answers = getAnswers(item, t);
   const isLast = current === ITEMS.length - 1;
 
   return (
@@ -243,16 +245,16 @@ export default function FinalModule() {
       {topbar}
       <section className="container final-wrap">
         <div className="hud">
-          <span className="hud-item"><Icon name="listChecks" /> Úkol {current + 1} / {ITEMS.length}</span>
-          <span className="hud-item hud-streak"><Icon name="flame" /> {streak >= 2 ? `${streak}× v řadě` : "–"}</span>
-          <span className="hud-item hud-time"><Icon name="clock" /> {Math.ceil(timeLeft)} s</span>
+          <span className="hud-item"><Icon name="listChecks" /> {t("final.taskOf", { n: current + 1, total: ITEMS.length })}</span>
+          <span className="hud-item hud-streak"><Icon name="flame" /> {streak >= 2 ? t("final.streak", { count: streak }) : "–"}</span>
+          <span className="hud-item hud-time"><Icon name="clock" /> {t("final.seconds", { count: Math.ceil(timeLeft) })}</span>
         </div>
         <div className={"timer" + (timeLeft <= 5 ? " warn" : "")}>
           <div className="timer-bar" style={{ width: (timeLeft / itemTime) * 100 + "%" }} />
         </div>
 
         <div className="game-card" key={cardKey}>
-          <span className="type-badge"><Icon name={TYPE_ICONS[item.type]} /> {TYPE_LABELS[item.type]}</span>
+          <span className="type-badge"><Icon name={TYPE_ICONS[item.type]} /> {t("final.types." + item.type)}</span>
           <h2 className="game-prompt">{item.prompt}</h2>
           <div className="game-content"><ItemContent item={item} /></div>
 
@@ -274,17 +276,17 @@ export default function FinalModule() {
             <div className={"final-feedback " + (feedback.correct ? "ok" : "bad")} ref={feedbackRef}>
               <h3 className="with-icon">
                 <Icon name={feedback.correct ? "checkCircle" : feedback.timedOut ? "clock" : "xCircle"} />
-                {feedback.correct ? `Správně, +${feedback.gained} b.` : feedback.timedOut ? "Čas vypršel" : "Špatně"}
+                {feedback.correct ? t("final.correctGained", { count: feedback.gained }) : feedback.timedOut ? t("final.timeUp") : t("final.incorrect")}
               </h3>
               {feedback.correct && (
                 <p className="fb-breakdown">
-                  100 za správnou odpověď + {feedback.speedBonus} za rychlost
-                  {feedback.comboBonus > 0 ? ` + ${feedback.comboBonus} za sérii` : ""}
+                  {t("final.breakdown", { speed: feedback.speedBonus })}
+                  {feedback.comboBonus > 0 ? t("final.breakdownCombo", { combo: feedback.comboBonus }) : ""}
                 </p>
               )}
               <p>{item.explanation}</p>
               <button className="btn" onClick={goNext}>
-                {isLast ? "Zobrazit výsledky" : <>Další úkol <Icon name="arrowRight" /></>}
+                {isLast ? t("common.showResults") : <>{t("final.nextTask")} <Icon name="arrowRight" /></>}
               </button>
             </div>
           )}

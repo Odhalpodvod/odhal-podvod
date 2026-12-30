@@ -1,9 +1,11 @@
 import { useState } from "react";
 import Icon from "../../components/Icon.jsx";
-import { PAIRS } from "../../data/hesla.js";
+import { useLanguage } from "../../hooks/useLanguage.js";
 import { analyze, formatTime } from "./passwordLogic.js";
 
 export default function PairsQuiz({ onAnswer, onFinish }) {
+  const { t, content } = useLanguage();
+  const { PAIRS } = content;
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState(null);
 
@@ -28,8 +30,8 @@ export default function PairsQuiz({ onAnswer, onFinish }) {
 
   return (
     <div className="card quiz-card">
-      <div className="quiz-progress">Dvojice {index + 1} z {PAIRS.length}</div>
-      <h2>Které heslo je silnější?</h2>
+      <div className="quiz-progress">{t("hesla.pairOf", { n: index + 1, total: PAIRS.length })}</div>
+      <h2>{t("hesla.pairsTitle")}</h2>
 
       <div className="pair">
         {["a", "b"].map(key => {
@@ -41,7 +43,7 @@ export default function PairsQuiz({ onAnswer, onFinish }) {
           return (
             <button key={key} className={className} disabled={answered} onClick={() => pick(key)}>
               <span className="pair-pw">{p[key]}</span>
-              {answered && <span className="pair-time"><Icon name="clock" /> Prolomení: {formatTime(analyze(p[key]).seconds)}</span>}
+              {answered && <span className="pair-time"><Icon name="clock" /> {t("hesla.crackTime")} {formatTime(analyze(p[key]).seconds, t)}</span>}
             </button>
           );
         })}
@@ -50,11 +52,11 @@ export default function PairsQuiz({ onAnswer, onFinish }) {
       {answered && (
         <>
           <div className={"quiz-feedback " + (correct ? "ok" : "bad")}>
-            <h3 className="with-icon"><Icon name={correct ? "checkCircle" : "xCircle"} /> {correct ? "Správně, +1 b." : "Tentokrát ne."}</h3>
+            <h3 className="with-icon"><Icon name={correct ? "checkCircle" : "xCircle"} /> {correct ? t("hesla.correctPoint") : t("hesla.notThisTime")}</h3>
             <p>{p.explanation}</p>
           </div>
           <button className="btn" onClick={next}>
-            {isLast ? "Pokračovat na mýty" : "Další dvojice"} <Icon name="arrowRight" />
+            {isLast ? t("hesla.toMyths") : t("hesla.nextPair")} <Icon name="arrowRight" />
           </button>
         </>
       )}

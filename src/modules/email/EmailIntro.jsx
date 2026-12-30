@@ -1,46 +1,43 @@
 import Icon from "../../components/Icon.jsx";
 import ModuleTitle from "../../components/ModuleTitle.jsx";
+import Rich from "../../components/Rich.jsx";
+import { useLanguage } from "../../hooks/useLanguage.js";
+
+const TIP_ICONS = ["user", "clock", "link", "paperclip", "help"];
 
 export default function EmailIntro({ onStart }) {
+  const { t, content } = useLanguage();
+
   return (
     <section className="container">
       <div className="card intro-card">
-        <ModuleTitle icon="mail">Podvodné e-maily</ModuleTitle>
-        <p className="subtitle">
-          Phishing je podvodný e-mail, který se tváří jako zpráva od banky, obchodu nebo někoho, koho znáš.
-          Cílem je ukrást tvoje údaje, peníze, nebo ti do počítače dostat virus.
-        </p>
+        <ModuleTitle icon="mail">{t("email.introTitle")}</ModuleTitle>
+        <p className="subtitle">{t("email.introText")}</p>
 
-        <h2>Na co si dát pozor</h2>
+        <h2>{t("common.watchOut")}</h2>
         <ul className="tips">
-          <li><Icon name="user" /><span><strong>Odesílatel</strong> – sedí adresa (část za @) s firmou, za kterou se vydává?</span></li>
-          <li><Icon name="clock" /><span><strong>Nátlak a panika</strong> – „do 24 hodin“, „účet bude zablokován“…</span></li>
-          <li><Icon name="link" /><span><strong>Odkazy</strong> – kam odkaz doopravdy vede? Text odkazu může lhát.</span></li>
-          <li><Icon name="paperclip" /><span><strong>Přílohy</strong> – nečekané soubory, přípona .exe, dvojité přípony.</span></li>
-          <li><Icon name="help" /><span><strong>Divné oslovení a žádosti</strong> – „Vážený kliente“, dárkové karty, „nikomu to neříkej“.</span></li>
+          {t("email.tips").map((tip, i) => (
+            <li key={i}><Icon name={TIP_ICONS[i]} /><span><Rich text={tip} /></span></li>
+          ))}
         </ul>
 
-        <h2>Jak na to</h2>
+        <h2>{t("common.howTo")}</h2>
         <ol className="steps">
-          <li>Otevři e-mail a <strong>klikni na každou část, která ti připadá podezřelá</strong> – zvýrazní se červeně.</li>
+          <li><Rich text={t("email.step1")} /></li>
           <li>
-            <span className="only-hover">Najeď myší na odkaz</span>
-            <span className="only-touch">Klepni na odkaz</span> a podívej se, kam doopravdy vede.
+            <span className="only-hover">{t("email.step2Hover")}</span>
+            <span className="only-touch">{t("email.step2Touch")}</span>{t("email.step2Rest")}
           </li>
-          <li>Rozhodni se: <strong>bezpečný</strong>, nebo <strong>podvod</strong>?</li>
+          <li><Rich text={t("email.step3")} /></li>
         </ol>
 
         <div className="scenario">
-          <strong>Tvoje situace:</strong> Jsi student. Minulý týden sis na e-shopu <strong>RychloShop</strong> objednal
-          bezdrátová sluchátka. Účet máš u <strong>BankaPlus</strong> a chodíš na školu s adresou <strong>@skola-priklad.cz</strong>.
+          <strong>{t("email.scenarioLabel")}</strong> <Rich text={content.EMAIL_SCENARIO} />
         </div>
 
-        <p className="scoring">
-          Body: správné rozhodnutí <strong>+2</strong> · každý nalezený varovný znak <strong>+1</strong> ·
-          označení něčeho, co je v pořádku <strong>−1</strong>
-        </p>
+        <p className="scoring"><Rich text={t("email.scoring")} /></p>
 
-        <button onClick={onStart} className="btn">Otevřít schránku <Icon name="arrowRight" /></button>
+        <button onClick={onStart} className="btn">{t("email.openInbox")} <Icon name="arrowRight" /></button>
       </div>
     </section>
   );

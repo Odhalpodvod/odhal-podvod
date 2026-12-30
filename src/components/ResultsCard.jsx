@@ -1,7 +1,10 @@
 import { Link } from "react-router-dom";
+import { useT } from "../hooks/useLanguage.js";
 import Icon from "./Icon.jsx";
 
-export default function ResultsCard({ icon, title, score, text, onRetry, retryLabel = "Zkusit znovu", children }) {
+export default function ResultsCard({ icon, title, score, text, onRetry, retryLabel, children }) {
+  const t = useT();
+
   return (
     <section className="container">
       <div className="card results-card">
@@ -11,10 +14,10 @@ export default function ResultsCard({ icon, title, score, text, onRetry, retryLa
         {text && <p className="subtitle">{text}</p>}
         {children}
         <div className="results-actions">
-          <Link to="/dashboard" className="btn">Zpět na přehled</Link>
+          <Link to="/dashboard" className="btn">{t("common.backToDashboard")}</Link>
           {onRetry && (
             <button onClick={onRetry} className="btn btn-secondary">
-              <Icon name="rotate" /> {retryLabel}
+              <Icon name="rotate" /> {retryLabel ?? t("common.retry")}
             </button>
           )}
         </div>

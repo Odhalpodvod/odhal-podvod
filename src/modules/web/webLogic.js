@@ -15,16 +15,19 @@ export function parseUrl(url) {
 }
 
 export function checkDomain(p, i) {
-  if (i === p.domainIndex) {
-    return { correct: true, msg: `Správně – stránka patří doméně ${p.mainDomain}.` };
-  }
-  if (i === "path") {
-    return { correct: false, msg: `To je cesta – říká jen, jaká stránka webu je otevřená, ne komu web patří. Hlavní doména je ${p.mainDomain}.` };
-  }
-  if (i === p.labels.length - 1) {
-    return { correct: false, msg: `„.${p.labels[i]}“ je jen koncovka. Hlavní doména je část těsně před ní: ${p.mainDomain}.` };
-  }
-  return { correct: false, msg: `„${p.labels[i]}“ je jen subdoména – tu si může pojmenovat, jak chce, kdokoliv, kdo vlastní doménu. Hlavní doména je ${p.mainDomain}.` };
+  const main = p.mainDomain;
+  if (i === p.domainIndex) return { correct: true, kind: "correct", main };
+  if (i === "path") return { correct: false, kind: "path", main };
+  if (i === p.labels.length - 1) return { correct: false, kind: "tld", label: p.labels[i], main };
+  return { correct: false, kind: "sub", label: p.labels[i], main };
+}
+
+export function domainMessage(answer, t) {
+  const vars = { main: answer.main, label: answer.label };
+  if (answer.kind === "correct") return t("web.domainCorrect", vars);
+  if (answer.kind === "path") return t("web.domainPath", vars);
+  if (answer.kind === "tld") return t("web.domainTld", vars);
+  return t("web.domainSub", vars);
 }
 
 export function evaluateSite(site, domainCorrect, loggedIn) {

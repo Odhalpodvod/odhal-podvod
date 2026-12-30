@@ -1,10 +1,10 @@
 import Icon from "../../components/Icon.jsx";
-import { SECTIONS } from "../../data/eshopy.js";
-import { formatPrice } from "./eshopLogic.js";
+import { useLanguage } from "../../hooks/useLanguage.js";
 
 function Stars({ count }) {
+  const { t } = useLanguage();
   return (
-    <span className="stars" aria-label={`${count} z 5`}>
+    <span className="stars" aria-label={t("eshop.starsLabel", { count })}>
       {[1, 2, 3, 4, 5].map(i => (
         <Icon key={i} name="star" className={i <= count ? "on" : ""} />
       ))}
@@ -13,6 +13,8 @@ function Stars({ count }) {
 }
 
 export default function ShopPage({ shop, openSection, onOpen, onBuy }) {
+  const { t, content, formatPrice } = useLanguage();
+  const { SECTIONS } = content;
   const p = shop.product;
   const discount = p.oldPrice ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
 
@@ -43,7 +45,7 @@ export default function ShopPage({ shop, openSection, onOpen, onBuy }) {
               {p.oldPrice && <span className="shop-old">{formatPrice(p.oldPrice)}</span>}
               {discount > 0 && <span className="shop-discount">−{discount} %</span>}
             </div>
-            <button className="site-btn" onClick={onBuy}><Icon name="cart" /> Koupit</button>
+            <button className="site-btn" onClick={onBuy}><Icon name="cart" /> {t("eshop.buy")}</button>
           </div>
         </div>
 
@@ -63,7 +65,7 @@ export default function ShopPage({ shop, openSection, onOpen, onBuy }) {
           <div className="shop-panel">
             {openSection === "reviews" ? (
               <>
-                {shop.sections.reviews.length === 0 && <p className="shop-empty">Zatím žádné recenze.</p>}
+                {shop.sections.reviews.length === 0 && <p className="shop-empty">{t("eshop.noReviews")}</p>}
                 {shop.sections.reviews.map((r, i) => (
                   <div key={i} className="review-item">
                     <div className="review-head"><strong>{r.name}</strong> <Stars count={r.stars} /></div>

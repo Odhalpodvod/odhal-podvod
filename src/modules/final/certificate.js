@@ -1,4 +1,4 @@
-export function drawCertificate(canvas, cert) {
+export function drawCertificate(canvas, cert, t, formatDate) {
   const W = 1600;
   const H = 1130;
   canvas.width = W;
@@ -26,15 +26,15 @@ export function drawCertificate(canvas, cert) {
 
   ctx.fillStyle = "#38bdf8";
   ctx.font = "600 34px " + font;
-  ctx.fillText("ODHAL PODVOD", W / 2, 255);
+  ctx.fillText(t("final.cert.brand"), W / 2, 255);
 
   ctx.fillStyle = "#ffffff";
   ctx.font = "800 100px " + font;
-  ctx.fillText("CERTIFIKÁT", W / 2, 375);
+  ctx.fillText(t("final.cert.title"), W / 2, 375, W - 200);
 
   ctx.fillStyle = "#94a3b8";
   ctx.font = "32px " + font;
-  ctx.fillText("Tímto potvrzujeme, že", W / 2, 455);
+  ctx.fillText(t("final.cert.confirm"), W / 2, 455);
 
   ctx.fillStyle = "#f59e0b";
   ctx.font = "700 84px " + font;
@@ -49,19 +49,19 @@ export function drawCertificate(canvas, cert) {
 
   ctx.fillStyle = "#e2e8f0";
   ctx.font = "34px " + font;
-  ctx.fillText("úspěšně dokončil(a) interaktivní výcvik kybernetické bezpečnosti", W / 2, 665);
-  ctx.fillText(`a v závěrečné výzvě zvládl(a) ${cert.correct} z ${cert.total} situací.`, W / 2, 715);
+  ctx.fillText(t("final.cert.line1"), W / 2, 665, W - 200);
+  ctx.fillText(t("final.cert.line2", { correct: cert.correct, total: cert.total }), W / 2, 715, W - 200);
 
-  const title = cert.correct === cert.total ? "Mistr kyberbezpečnosti" : "Lovec podvodů";
+  const title = cert.correct === cert.total ? t("final.cert.master") : t("final.cert.hunter");
   ctx.fillStyle = "#22c55e";
   ctx.font = "700 48px " + font;
   ctx.fillText(title, W / 2, 815);
 
   ctx.fillStyle = "#94a3b8";
   ctx.font = "28px " + font;
-  ctx.fillText(`Skóre závěrečné výzvy: ${cert.score}   •   Body z modulů: ${cert.points}`, W / 2, 880);
+  ctx.fillText(t("final.cert.scores", { score: cert.score, points: cert.points }), W / 2, 880, W - 200);
 
-  const date = new Date(cert.date).toLocaleDateString("cs-CZ");
+  const date = formatDate(cert.date);
   ctx.strokeStyle = "rgba(148, 163, 184, .5)";
   ctx.beginPath();
   ctx.moveTo(140, 975); ctx.lineTo(560, 975);
@@ -71,9 +71,9 @@ export function drawCertificate(canvas, cert) {
   ctx.fillStyle = "#cbd5e1";
   ctx.font = "28px " + font;
   ctx.textAlign = "left";
-  ctx.fillText("Datum: " + date, 140, 1020);
+  ctx.fillText(t("final.cert.date", { date }), 140, 1020);
   ctx.textAlign = "right";
-  ctx.fillText("Odhal podvod – školní projekt", W - 140, 1020);
+  ctx.fillText(t("final.cert.footer"), W - 140, 1020);
 }
 
 function drawShield(ctx, cx, cy, scale) {

@@ -1,13 +1,15 @@
 import Icon from "../../components/Icon.jsx";
 import { shorten } from "../../utils/results.js";
+import { useT } from "../../hooks/useLanguage.js";
 
 export default function MailList({ emails, results, currentId, onOpen }) {
+  const t = useT();
   const left = emails.filter(e => !results[e.id]).length;
 
   return (
     <aside className="mail-list">
       <div className="mail-list-header">
-        <Icon name="inbox" /> Doručená pošta <span>{left > 0 ? `(zbývá ${left})` : "(hotovo)"}</span>
+        <Icon name="inbox" /> {t("email.inbox")} <span>{left > 0 ? t("email.left", { count: left }) : t("email.allDone")}</span>
       </div>
       <ul id="mail-items">
         {emails.map(e => {
@@ -25,7 +27,7 @@ export default function MailList({ emails, results, currentId, onOpen }) {
               <div className="mi-preview">{shorten(preview, 70)}</div>
               {res && (
                 <div className={"mi-status " + (res.correct ? "ok" : "bad")}>
-                  <Icon name={res.correct ? "check" : "x"} /> {res.correct ? "Správně" : "Chyba"} · +{res.points} b.
+                  <Icon name={res.correct ? "check" : "x"} /> {res.correct ? t("email.statusCorrect") : t("email.statusWrong")} · +{t("common.pointsShort", { count: res.points })}
                 </div>
               )}
             </li>

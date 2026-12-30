@@ -3,17 +3,19 @@ import Topbar from "../../components/Topbar.jsx";
 import Icon from "../../components/Icon.jsx";
 import ResultsCard from "../../components/ResultsCard.jsx";
 import { useProgress } from "../../hooks/useProgress.js";
-import { FILE_SCENARIOS } from "../../data/soubory.js";
+import { useLanguage } from "../../hooks/useLanguage.js";
 import { resultTier } from "../../utils/results.js";
 import SouboryIntro from "./SouboryIntro.jsx";
 import MockWindow from "./MockWindow.jsx";
 
 const MODULE_ID = "soubory";
-const MAX_POINTS = FILE_SCENARIOS.length * 2;
 const VERDICT_ICON = { good: "checkCircle", ok: "info", bad: "xCircle" };
 
 export default function SouboryModule() {
   const { saveModuleResult } = useProgress();
+  const { t, content } = useLanguage();
+  const { FILE_SCENARIOS } = content;
+  const MAX_POINTS = FILE_SCENARIOS.length * 2;
 
   const [phase, setPhase] = useState("intro");
   const [index, setIndex] = useState(0);
@@ -57,7 +59,7 @@ export default function SouboryModule() {
     window.scrollTo(0, 0);
   }
 
-  const topbar = <Topbar title="Nebezpečné soubory" icon="fileWarning" score={totalPoints} />;
+  const topbar = <Topbar title={t("modules.soubory.title")} icon="fileWarning" score={totalPoints} />;
 
   if (phase === "intro") {
     return <>{topbar}<SouboryIntro onStart={() => { setPhase("practice"); window.scrollTo(0, 0); }} /></>;
@@ -65,7 +67,7 @@ export default function SouboryModule() {
 
   if (phase === "results") {
     const pct = Math.round((totalPoints / MAX_POINTS) * 100);
-    const tier = resultTier(pct, { great: "Výborně, malware k tobě neprojde" });
+    const tier = resultTier(pct, t("soubory.great"), t);
     const best = Object.values(results).filter(r => r.verdict === "good").length;
     return (
       <>
@@ -73,8 +75,8 @@ export default function SouboryModule() {
         <ResultsCard
           icon={tier.icon}
           title={tier.title}
-          score={`${totalPoints} / ${MAX_POINTS} bodů`}
-          text={`Nejlepší reakci jsi zvolil v ${best} z ${FILE_SCENARIOS.length} situací. Další cvičení je odemčené.`}
+          score={t("common.scoreOf", { score: totalPoints, max: MAX_POINTS, count: MAX_POINTS })}
+          text={t("soubory.resultText", { best, total: FILE_SCENARIOS.length })}
           onRetry={retry}
         />
       </>
@@ -88,13 +90,13 @@ export default function SouboryModule() {
       {topbar}
       <section className="container practice">
         <aside className="task-panel">
-          <div className="site-progress">Situace {index + 1} z {FILE_SCENARIOS.length}</div>
+          <div className="site-progress">{t("common.situationOf", { n: index + 1, total: FILE_SCENARIOS.length })}</div>
           <div className="site-context">{scenario.context}</div>
 
           <div className="task">
             {!result ? (
               <>
-                <h3>Co uděláš?</h3>
+                <h3>{t("common.whatWillYouDo")}</h3>
                 <div className="choice-list">
                   {scenario.choices.map((c, i) => (
                     <button key={i} className="choice-option" onClick={() => choose(i)}>
@@ -108,11 +110,11 @@ export default function SouboryModule() {
               <>
                 <div className={"task-result " + (chosen.verdict === "good" ? "ok" : chosen.verdict === "ok" ? "meh" : "bad")}>
                   <h3 className="with-icon"><Icon name={VERDICT_ICON[chosen.verdict]} /> {chosen.title}</h3>
-                  <p className="fb-points">Tvoje volba: {chosen.text} · +{chosen.points} b.</p>
+                  <p className="fb-points">{t("soubory.yourChoice", { choice: chosen.text, count: chosen.points })}</p>
                   <p>{chosen.explanation}</p>
                 </div>
                 <button className="btn" onClick={next}>
-                  {isLast ? "Zobrazit výsledky" : <>Další situace <Icon name="arrowRight" /></>}
+                  {isLast ? t("common.showResults") : <>{t("common.nextSituation")} <Icon name="arrowRight" /></>}
                 </button>
               </>
             )}
@@ -124,7 +126,7 @@ export default function SouboryModule() {
 
           <div className="details-box">
             <button className="btn btn-secondary" onClick={() => setShowDetails(!showDetails)}>
-              <Icon name={showDetails ? "eyeOff" : "search"} /> {showDetails ? "Skrýt podrobnosti" : "Zobrazit podrobnosti"}
+              <Icon name={showDetails ? "eyeOff" : "search"} /> {showDetails ? t("soubory.hideDetails") : t("soubory.showDetails")}
             </button>
             {showDetails && (
               <table className="details-table">

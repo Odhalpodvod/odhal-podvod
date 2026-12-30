@@ -4,37 +4,42 @@ import Icon from "../../components/Icon.jsx";
 import Modal from "../../components/Modal.jsx";
 import ResultsCard from "../../components/ResultsCard.jsx";
 import { useProgress } from "../../hooks/useProgress.js";
-import { SMS_SCENARIOS } from "../../data/sms.js";
+import { useLanguage } from "../../hooks/useLanguage.js";
 import { resultTier, nowTime } from "../../utils/results.js";
+import { resolveBubble } from "./chatRefs.js";
 import SmsIntro from "./SmsIntro.jsx";
 import Phone from "./Phone.jsx";
 
 const MODULE_ID = "sms";
-const MAX_POINTS = SMS_SCENARIOS.length * 2;
 let bubbleId = 0;
 
 export default function SmsModule() {
   const { saveModuleResult } = useProgress();
+  const { t, content } = useLanguage();
+  const { SMS_SCENARIOS } = content;
+  const MAX_POINTS = SMS_SCENARIOS.length * 2;
 
   const [phase, setPhase] = useState("intro");
   const [index, setIndex] = useState(0);
   const [chat, setChat] = useState([]);
   const [typing, setTyping] = useState(false);
-  const [choices, setChoices] = useState(null);
-  const [ending, setEnding] = useState(null);
+  const [choiceNode, setChoiceNode] = useState(null);
+  const [endingNode, setEndingNode] = useState(null);
   const [results, setResults] = useState({});
   const [modalLink, setModalLink] = useState(null);
 
   const timers = useRef([]);
   const feedbackRef = useRef(null);
   const scenario = SMS_SCENARIOS[index];
+  const choices = choiceNode ? scenario.nodes[choiceNode].choices : null;
+  const ending = endingNode ? scenario.nodes[endingNode] : null;
   const totalPoints = Object.values(results).reduce((s, r) => s + r.points, 0);
 
   function later(fn, ms) {
     timers.current.push(setTimeout(fn, ms));
   }
   function clearTimers() {
-    timers.current.forEach(t => clearTimeout(t));
+    timers.current.forEach(id => clearTimeout(id));
     timers.current = [];
   }
   useEffect(() => clearTimers, []);
@@ -44,16 +49,16 @@ export default function SmsModule() {
       const total = Object.values(results).reduce((s, r) => s + r.points, 0);
       saveModuleResult(MODULE_ID, total, MAX_POINTS);
     }
-  }, [results, saveModuleResult]);
+  }, [results, saveModuleResult, SMS_SCENARIOS, MAX_POINTS]);
 
   useEffect(() => {
-    if (ending && window.matchMedia("(max-width: 860px)").matches) {
+    if (endingNode && window.matchMedia("(max-width: 860px)").matches) {
       feedbackRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-  }, [ending]);
+  }, [endingNode]);
 
-  function addBubble(msg) {
-    const bubble = { ...msg, id: ++bubbleId, time: nowTime() };
+  function addBubble(ref) {
+    const bubble = { ...ref, id: ++bubbleId, time: nowTime() };
     setChat(prev => [...prev, bubble]);
   }
 
@@ -61,8 +66,8 @@ export default function SmsModule() {
     clearTimers();
     setIndex(i);
     setChat([]);
-    setChoices(null);
-    setEnding(null);
+    setChoiceNode(null);
+    setEndingNode(null);
     setTyping(false);
     window.scrollTo(0, 0);
     const s = SMS_SCENARIOS[i];
@@ -71,15 +76,16 @@ export default function SmsModule() {
 
   function playNode(s, nodeId) {
     const node = s.nodes[nodeId];
-    setChoices(null);
+    setChoiceNode(null);
     if (node.end) {
-      finish(s, node);
+      finish(s, nodeId);
       return;
     }
-    showMessages(node.messages, 0, () => setChoices(node.choices));
+    showMessages(s, nodeId, 0, () => setChoiceNode(nodeId));
   }
 
-  function showMessages(messages, i, done) {
+  function showMessages(s, nodeId, i, done) {
+    const messages = s.nodes[nodeId].messages;
     if (i >= messages.length) {
       done();
       return;
@@ -89,29 +95,32 @@ export default function SmsModule() {
       setTyping(true);
       later(() => {
         setTyping(false);
-        addBubble(msg);
-        showMessages(messages, i + 1, done);
+        addBubble({ kind: "line", node: nodeId, i });
+        showMessages(s, nodeId, i + 1, done);
       }, 700 + Math.min(msg.text.length * 15, 1400));
     } else {
       later(() => {
-        addBubble(msg);
-        showMessages(messages, i + 1, done);
+        addBubble({ kind: "line", node: nodeId, i });
+        showMessages(s, nodeId, i + 1, done);
       }, 400);
     }
   }
 
-  function choose(choice) {
-    setChoices(null);
-    if (choice.reply) addBubble({ from: "me", text: choice.reply });
-    if (choice.action) addBubble({ from: "action", text: choice.action });
+  function choose(choiceIndex) {
+    const nodeId = choiceNode;
+    const choice = scenario.nodes[nodeId].choices[choiceIndex];
+    setChoiceNode(null);
+    if (choice.reply) addBubble({ kind: "reply", node: nodeId, choice: choiceIndex });
+    if (choice.action) addBubble({ kind: "action", node: nodeId, choice: choiceIndex });
     const s = scenario;
     later(() => playNode(s, choice.next), 900);
   }
 
-  function finish(s, node) {
-    addBubble({ from: "outcome", text: node.chatNote, verdict: node.verdict });
+  function finish(s, nodeId) {
+    const node = s.nodes[nodeId];
+    addBubble({ kind: "outcome", node: nodeId });
     setResults(prev => ({ ...prev, [s.id]: { points: node.points, verdict: node.verdict } }));
-    setEnding(node);
+    setEndingNode(nodeId);
   }
 
   function next() {
@@ -131,7 +140,7 @@ export default function SmsModule() {
     window.scrollTo(0, 0);
   }
 
-  const topbar = <Topbar title="Podvodné SMS" icon="message" score={totalPoints} />;
+  const topbar = <Topbar title={t("modules.sms.title")} icon="message" score={totalPoints} />;
 
   if (phase === "intro") {
     return (
@@ -144,7 +153,7 @@ export default function SmsModule() {
 
   if (phase === "results") {
     const pct = Math.round((totalPoints / MAX_POINTS) * 100);
-    const tier = resultTier(pct, { great: "Výborně, na tebe si podvodníci nepřijdou!" });
+    const tier = resultTier(pct, t("sms.great"), t);
     const best = Object.values(results).filter(r => r.verdict === "good").length;
     const fooled = Object.values(results).filter(r => r.verdict === "bad").length;
 
@@ -154,11 +163,11 @@ export default function SmsModule() {
         <ResultsCard
           icon={tier.icon}
           title={tier.title}
-          score={`${totalPoints} / ${MAX_POINTS} bodů`}
+          score={t("common.scoreOf", { score: totalPoints, max: MAX_POINTS, count: MAX_POINTS })}
           text={
-            `Nejlepší reakci jsi zvolil v ${best} z ${SMS_SCENARIOS.length} situací` +
-            (fooled > 0 ? ` a naletěl jsi ${fooled}×. ` : " a ani jednou jsi nenaletěl! ") +
-            "Odemkla se závěrečná výzva!"
+            t("sms.resultBest", { best, total: SMS_SCENARIOS.length }) +
+            (fooled > 0 ? t("sms.resultFooled", { count: fooled }) : t("sms.resultNever")) +
+            t("common.nextUnlocked")
           }
           onRetry={retry}
         />
@@ -171,7 +180,11 @@ export default function SmsModule() {
   let modalDomain = modalLink;
   try {
     if (modalLink) modalDomain = new URL(modalUrl).hostname.split(".").slice(-2).join(".");
-  } catch {  }
+  } catch {
+    modalDomain = modalLink;
+  }
+
+  const resolvedChat = chat.map(b => resolveBubble(b, scenario)).filter(Boolean);
 
   return (
     <>
@@ -179,13 +192,13 @@ export default function SmsModule() {
 
       <section className="container sms-layout">
         <div className="sms-info">
-          <div className="sms-progress">Zpráva {index + 1} z {SMS_SCENARIOS.length}</div>
+          <div className="sms-progress">{t("sms.messageOf", { n: index + 1, total: SMS_SCENARIOS.length })}</div>
           <div className="sms-context">{scenario.context}</div>
         </div>
 
         <Phone
           scenario={scenario}
-          chat={chat}
+          chat={resolvedChat}
           typing={typing}
           choices={choices}
           onChoose={choose}
@@ -195,18 +208,17 @@ export default function SmsModule() {
         <div className="sms-feedback" ref={feedbackRef}>
           {!ending ? (
             <div className="sms-hint">
-              <Icon name="lightbulb" /> Přečti si zprávu a vyber, jak zareaguješ. Na odkaz ve zprávě můžeš klepnout – nic se neotevře,
-              jen uvidíš, kam vede.
+              <Icon name="lightbulb" /> {t("sms.hint")}
             </div>
           ) : (
             <>
               <div className={"sms-result " + ending.verdict}>
                 <h3 className="with-icon"><Icon name={ending.verdict === "good" ? "checkCircle" : ending.verdict === "ok" ? "info" : "xCircle"} /> {ending.title}</h3>
-                <p className="fb-points">Získáno: +{ending.points} b. ze 2</p>
+                <p className="fb-points">{t("common.gainedOfTwo", { count: ending.points })}</p>
                 <p>{ending.text}</p>
               </div>
               <button className="btn" onClick={next}>
-                {isLast ? "Zobrazit výsledky" : <>Další zpráva <Icon name="arrowRight" /></>}
+                {isLast ? t("common.showResults") : <>{t("sms.nextMessage")} <Icon name="arrowRight" /></>}
               </button>
             </>
           )}
@@ -215,16 +227,13 @@ export default function SmsModule() {
 
       {modalLink && (
         <Modal onClose={() => setModalLink(null)}>
-          <h3 className="with-icon"><Icon name="link" /> Odkaz ve zprávě</h3>
-          <p className="modal-label">Celá adresa:</p>
+          <h3 className="with-icon"><Icon name="link" /> {t("sms.linkTitle")}</h3>
+          <p className="modal-label">{t("sms.fullAddress")}</p>
           <p className="modal-url">{modalUrl}</p>
-          <p className="modal-domain">Hlavní doména: <strong>{modalDomain}</strong></p>
-          <p className="modal-note">
-            Vzpomeň si na modul Falešné weby – patří tahle doména tomu, za koho se odesílatel vydává?
-            V simulaci se nic neotevře.
-          </p>
+          <p className="modal-domain">{t("sms.mainDomain")} <strong>{modalDomain}</strong></p>
+          <p className="modal-note">{t("sms.linkNote")}</p>
           <div className="modal-actions">
-            <button className="btn btn-secondary" onClick={() => setModalLink(null)}>Zavřít</button>
+            <button className="btn btn-secondary" onClick={() => setModalLink(null)}>{t("common.close")}</button>
           </div>
         </Modal>
       )}

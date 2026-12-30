@@ -2,8 +2,10 @@ import { useEffect, useRef } from "react";
 import Bubble from "./Bubble.jsx";
 import Icon from "../../components/Icon.jsx";
 import { nowTime } from "../../utils/results.js";
+import { useT } from "../../hooks/useLanguage.js";
 
 export default function Phone({ scenario, chat, typing, choices, onChoose, onLink }) {
+  const t = useT();
   const chatRef = useRef(null);
 
   useEffect(() => {
@@ -25,23 +27,23 @@ export default function Phone({ scenario, chat, typing, choices, onChoose, onLin
         </div>
 
         <div className="chat" ref={chatRef}>
-          <div className="chat-date">Dnes</div>
+          <div className="chat-date">{t("common.today")}</div>
           {chat.map(msg => <Bubble key={msg.id} msg={msg} onLink={onLink} />)}
           {typing && <div className="typing"><i></i><i></i><i></i></div>}
         </div>
 
         {choices && (
           <div className="choices">
-            <div className="choices-label">Jak zareaguješ?</div>
-            {choices.map(choice => (
-              <button key={choice.text} className="choice-btn" onClick={() => onChoose(choice)}>
+            <div className="choices-label">{t("sms.howReact")}</div>
+            {choices.map((choice, i) => (
+              <button key={i} className="choice-btn" onClick={() => onChoose(i)}>
                 {choice.text}
               </button>
             ))}
           </div>
         )}
 
-        <div className="phone-input"><span>Zpráva…</span><Icon name="send" /></div>
+        <div className="phone-input"><span>{t("sms.messagePlaceholder")}</span><Icon name="send" /></div>
       </div>
     </div>
   );

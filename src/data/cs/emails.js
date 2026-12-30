@@ -1,3 +1,5 @@
+export const EMAIL_SCENARIO = "Jsi student. Minulý týden sis na e-shopu **RychloShop** objednal bezdrátová sluchátka. Účet máš u **BankaPlus** a chodíš na školu s adresou **@skola-priklad.cz**.";
+
 export const EMAILS = [
   {
     id: "banka",

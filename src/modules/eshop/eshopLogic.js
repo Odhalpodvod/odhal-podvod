@@ -16,7 +16,3 @@ export function evaluateShop(shop, bought, selected) {
 export function maxPointsOf(shops) {
   return shops.reduce((sum, s) => sum + 2 + s.flags.length, 0);
 }
-
-export function formatPrice(value) {
-  return value.toLocaleString("cs-CZ") + " Kč";
-}
